@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 
 namespace FlightLib
 {
@@ -65,6 +66,31 @@ namespace FlightLib
             if (tcicl < 0) return "El tiempo no puede ser menor a 0!";                                                  //  Error si el tiempò es negativo
             else if (tcicl == 0) return "El tiempo no puede ser 0!";                                                    //  Error si el tiempo es 0
             else return "0";                                                                                            //  Si todo esta bien devuelve el string "0";
+        }
+
+        public string check_email(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+            {
+                return "El correu electrònic ha de contenir el símbol @.";
+            }
+
+            return "0";
+        }
+
+        public string check_company_matches_id(string id, string companyName)
+        {
+            return "0";
+        }
+
+        public string check_telephone(string telephone)
+        {
+            if (string.IsNullOrWhiteSpace(telephone) || !Regex.IsMatch(telephone, @"^\d+$"))
+            {
+                return "El telèfon només pot contenir números.";
+            }
+
+            return "0";
         }
     }
 }

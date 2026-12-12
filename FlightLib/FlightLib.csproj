@@ -47,6 +47,8 @@
   <ItemGroup>
     <Compile Include="Base de Datos\AuthService.cs" />
     <Compile Include="Base de Datos\DataBase.cs" />
+    <Compile Include="Base de Datos\FlightCompanies.cs" />
+    <Compile Include="Base de Datos\FlightCompanyRepository.cs" />
     <Compile Include="Base de Datos\FlightPlanData.cs" />
     <Compile Include="Base de Datos\FlightPlanHistory.cs" />
     <Compile Include="Base de Datos\FlightPlanRepository.cs" />
