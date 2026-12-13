@@ -1,4 +1,5 @@
 ﻿using FlightLib;
+using GUI_VOLAR.Clases;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,6 +19,7 @@ namespace GUI_VOLAR
 {
     public partial class FrmDashboard : Form
     {
+        ///////////////////////////////////////////////////// Atributos "minimos" del dashboard /////////////////////////////////////
         FrmLogin login;
         public FlightPlanList planList;
         public FlightPlan vueloA;
@@ -49,6 +51,9 @@ namespace GUI_VOLAR
         bool conflicto;
         List<FlightPlan> vuelosEnConflicto;
         public FlightPlanList vuelosSolucionados { get; set; }
+        Simulacion simulacion;
+
+        // //
         public FrmDashboard(FrmLogin login)
         {
             InitializeComponent();
@@ -65,13 +70,14 @@ namespace GUI_VOLAR
             Frm_DataGrid.CellEndEdit += Frm_DataGrid_CellEndEdit;
             Frm_Dist_Text.Text = "50";
             Frm_Time_Text.Text = "5";
-            reloj.Tick += Reloj_Tick;
+            //reloj.Tick += Reloj_Tick;
 
             aviones_cargados = false;
             conf_cargada = false;
             datos_cargados = false;
             conflicto = false;
             vuelosEnConflicto = new List<FlightPlan>();
+            simulacion = new Simulacion();
 
             Frm_S_Cargar_Button.Enabled = false;
             Frm_S_Start_Button.Enabled = false;
@@ -315,116 +321,116 @@ namespace GUI_VOLAR
         }
         ///////////////////////////////////////////// Simulation Control, funciones para dibujar aviones /////////////////////////////////////
         
-        public void GuardarPosiciones() 
-        {
-            // Crea una còpia de les posicions actuals per poder desfer un cicle.
-            Position[] foto = new Position[volsCarregats.Count];
-            for (int i = 0; i < foto.Length; i++) // Recorre tots els avions per guardar-ne la posició.
-            {
-                foto[i] = volsCarregats[i].GetcurrentPosition(); // Desa la posició actual de l'avió a la còpia.
-            }
-            positions.Push(foto); // Afegeix la còpia a l'historial de posicions.
-        }
+        //public void GuardarPosiciones() 
+        //{
+        //    // Crea una còpia de les posicions actuals per poder desfer un cicle.
+        //    Position[] foto = new Position[volsCarregats.Count];
+        //    for (int i = 0; i < foto.Length; i++) // Recorre tots els avions per guardar-ne la posició.
+        //    {
+        //        foto[i] = volsCarregats[i].GetcurrentPosition(); // Desa la posició actual de l'avió a la còpia.
+        //    }
+        //    positions.Push(foto); // Afegeix la còpia a l'historial de posicions.
+        //}
 
-        public void DeshacerPaso() 
-        {
-            if (positions.Count == 0) return; // No pot desfer cap pas si l'historial és buit.
+        //public void DeshacerPaso() 
+        //{
+        //    if (positions.Count == 0) return; // No pot desfer cap pas si l'historial és buit.
 
-            reloj.Stop(); // Atura la simulació abans de restaurar les posicions.
-            Position[] foto = positions.Pop(); // Recupera l'última còpia desada.
-            for (int i = 0; i < foto.Length && i < volsCarregats.Count; i++) // Recorre només les posicions i avions disponibles.
-            {
-                volsCarregats[i].SetcurrentPosition(foto[i]); // Restaura la posició anterior de cada avió.
-            }
-            Frm_Radar_Panel.Invalidate(); // Redibuixa el radar amb les posicions restaurades.
-            ActualizarGrid(); // Actualitza la graella amb les posicions restaurades.
-        }
-        public void AvanzarCiclo() 
-        {
-            bool mov = false;
-            foreach (FlightPlan plan in volsCarregats) // Comprova si algun avió encara no ha arribat al destí.
-            {
-                if (!plan.HasArrived()){ mov = true; break; } // Marca que hi ha moviment pendent i deixa de comprovar avions.
-            }
+        //    reloj.Stop(); // Atura la simulació abans de restaurar les posicions.
+        //    Position[] foto = positions.Pop(); // Recupera l'última còpia desada.
+        //    for (int i = 0; i < foto.Length && i < volsCarregats.Count; i++) // Recorre només les posicions i avions disponibles.
+        //    {
+        //        volsCarregats[i].SetcurrentPosition(foto[i]); // Restaura la posició anterior de cada avió.
+        //    }
+        //    Frm_Radar_Panel.Invalidate(); // Redibuixa el radar amb les posicions restaurades.
+        //    ActualizarGrid(); // Actualitza la graella amb les posicions restaurades.
+        //}
+        //public void AvanzarCiclo() 
+        //{
+        //    bool mov = false;
+        //    foreach (FlightPlan plan in volsCarregats) // Comprova si algun avió encara no ha arribat al destí.
+        //    {
+        //        if (!plan.HasArrived()){ mov = true; break; } // Marca que hi ha moviment pendent i deixa de comprovar avions.
+        //    }
 
-            if (!mov) return; // No avança la simulació si tots els avions ja han arribat.
-            GuardarPosiciones(); // Desa les posicions abans de moure els avions.
-            foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats a la simulació.
-            {
-                plan.Mover(tCicl); // Mou l'avió durant el temps de cicle configurat.
-            }
-            Frm_Radar_Panel.Invalidate(); // Redibuixa al radar les noves posicions.
-            ActualizarGrid(); // Actualitza la informació de la graella.
-        }
-        private void Reloj_Tick(object sender, EventArgs e) 
-        {
-            AvanzarCiclo(); // Avança un cicle quan el temporitzador genera un tic.
-        }
-        private void Frm_S_Cargar_Button_Click(object sender, EventArgs e)
-        {
-            Frm_Radar_Panel.Vuelos.Clear(); // Elimina del radar els avions carregats anteriorment.
-            volsCarregats.Clear(); // Buida la llista d'avions de la simulació.
-            positions.Clear(); // Neteja l'historial de posicions anterior.
-            for (int i = 0; i < 10; i++) // Recorre els espais de plans de vol disponibles.
-            {
-                FlightPlan plan = planList.GetFlightPlan(i); // Recupera el pla de vol de la posició actual.
-                if (planList.GetFlightPlan(i) != null) // Continua només si hi ha un avió configurat.
-                {
-                    plan.Restart(); // Retorna l'avió a la posició inicial.
-                    volsCarregats.Add(plan); // Afegeix l'avió a la llista de simulació.
-                    Frm_Radar_Panel.Vuelos.Add(plan); // Afegeix l'avió a la col·lecció que dibuixa el radar.
-                }
-            }
-            conflictDetector = new ConflictDetector(planList, dSeg); // Crea el detector amb la distància de seguretat actual.
-            Frm_Radar_Panel.Invalidate(); // Redibuixa els avions al radar.
-            GuardarPosiciones(); // Desa les posicions inicials per permetre desfer un pas.
-            CargarGrid(); // Mostra els avions carregats a la graella.
-            datos_cargados = true; // Indica que la simulació ja té les dades preparades.
-            if (datos_cargados) 
-            {
-                Frm_S_Start_Button.Enabled = true;
-                Frm_S_UnCiclo.Enabled = true;
-                Frm_S_Restart_Button.Enabled = true;
-                Frm_S_Stop_Button.Enabled = true;
-                Frm_S_PasoAnterior.Enabled = true;
-                Frm_S_Download_Button.Enabled = true;
-            }
-        }
+        //    if (!mov) return; // No avança la simulació si tots els avions ja han arribat.
+        //    GuardarPosiciones(); // Desa les posicions abans de moure els avions.
+        //    foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats a la simulació.
+        //    {
+        //        plan.Mover(tCicl); // Mou l'avió durant el temps de cicle configurat.
+        //    }
+        //    Frm_Radar_Panel.Invalidate(); // Redibuixa al radar les noves posicions.
+        //    ActualizarGrid(); // Actualitza la informació de la graella.
+        //}
+        //private void Reloj_Tick(object sender, EventArgs e) 
+        //{
+        //    AvanzarCiclo(); // Avança un cicle quan el temporitzador genera un tic.
+        //}
+        //private void Frm_S_Cargar_Button_Click(object sender, EventArgs e)
+        //{
+        //    Frm_Radar_Panel.Vuelos.Clear(); // Elimina del radar els avions carregats anteriorment.
+        //    volsCarregats.Clear(); // Buida la llista d'avions de la simulació.
+        //    positions.Clear(); // Neteja l'historial de posicions anterior.
+        //    for (int i = 0; i < 10; i++) // Recorre els espais de plans de vol disponibles.
+        //    {
+        //        FlightPlan plan = planList.GetFlightPlan(i); // Recupera el pla de vol de la posició actual.
+        //        if (planList.GetFlightPlan(i) != null) // Continua només si hi ha un avió configurat.
+        //        {
+        //            plan.Restart(); // Retorna l'avió a la posició inicial.
+        //            volsCarregats.Add(plan); // Afegeix l'avió a la llista de simulació.
+        //            Frm_Radar_Panel.Vuelos.Add(plan); // Afegeix l'avió a la col·lecció que dibuixa el radar.
+        //        }
+        //    }
+        //    conflictDetector = new ConflictDetector(planList, dSeg); // Crea el detector amb la distància de seguretat actual.
+        //    Frm_Radar_Panel.Invalidate(); // Redibuixa els avions al radar.
+        //    GuardarPosiciones(); // Desa les posicions inicials per permetre desfer un pas.
+        //    CargarGrid(); // Mostra els avions carregats a la graella.
+        //    datos_cargados = true; // Indica que la simulació ja té les dades preparades.
+        //    if (datos_cargados) 
+        //    {
+        //        Frm_S_Start_Button.Enabled = true;
+        //        Frm_S_UnCiclo.Enabled = true;
+        //        Frm_S_Restart_Button.Enabled = true;
+        //        Frm_S_Stop_Button.Enabled = true;
+        //        Frm_S_PasoAnterior.Enabled = true;
+        //        Frm_S_Download_Button.Enabled = true;
+        //    }
+        //}
 
         private void Frm_S_UnCiclo_Click(object sender, EventArgs e)
         {
-            AvanzarCiclo(); // Avança manualment un sol cicle de la simulació.
+            simulacion.AvanzarCiclo(); // Avança manualment un sol cicle de la simulació.
         }
 
         private void Frm_S_Start_Button_Click(object sender, EventArgs e)
         {
-            reloj.Start(); // Inicia el temporitzador que mou els avions periòdicament.
+            simulacion.Iniciar(); // Inicia el temporitzador que mou els avions periòdicament.
         }
 
         private void Frm_S_Stop_Button_Click(object sender, EventArgs e)
         {
-            reloj.Stop(); // Atura el temporitzador i pausa el moviment dels avions.
+            simulacion.Parar(); // Atura el temporitzador i pausa el moviment dels avions.
         }
 
         private void Frm_S_Restart_Button_Click(object sender, EventArgs e)
         {
-            reloj.Stop(); // Atura la simulació abans de reiniciar-la.
-            positions.Clear(); // Esborra les posicions guardades de la simulació anterior.
+            //reloj.Stop(); // Atura la simulació abans de reiniciar-la.
+            //positions.Clear(); // Esborra les posicions guardades de la simulació anterior.
 
-            foreach (FlightPlan plan in volsCarregats) // Reinicia cada avió que participa en la simulació.
-            {
-                plan.Restart(); // Torna l'avió a la seva posició inicial.
-                plan.SetVelocidad(plan.GetVelocidadInicial()); // Recupera la velocitat inicial de l'avió.
+            //foreach (FlightPlan plan in volsCarregats) // Reinicia cada avió que participa en la simulació.
+            //{
+            //    plan.Restart(); // Torna l'avió a la seva posició inicial.
+            //    plan.SetVelocidad(plan.GetVelocidadInicial()); // Recupera la velocitat inicial de l'avió.
 
-            }
-
+            //}
+            simulacion.ReiniciarSimulacion();
             Frm_Radar_Panel.Invalidate(); // Redibuixa el radar després del reinici.
             ActualizarGrid(); // Actualitza la graella amb les dades reiniciades.
         }
 
         private void Frm_S_PasoAnterior_Click(object sender, EventArgs e)
         {
-            DeshacerPaso(); // Restaura les posicions del pas anterior.
+            simulacion.DeshacerPaso(); // Restaura les posicions del pas anterior.
         }
 
         private void Radar_VueloSeleccionado(object sender, FlightPlan plan) 

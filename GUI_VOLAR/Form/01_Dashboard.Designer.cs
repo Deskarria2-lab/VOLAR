@@ -545,7 +545,6 @@
             this.Frm_S_Cargar_Button.TabIndex = 0;
             this.Frm_S_Cargar_Button.Text = "Cargar Datos de Simulacion";
             this.Frm_S_Cargar_Button.UseVisualStyleBackColor = false;
-            this.Frm_S_Cargar_Button.Click += new System.EventHandler(this.Frm_S_Cargar_Button_Click);
             // 
             // Frm_S_Start_Button
             // 
