@@ -19,79 +19,78 @@ namespace GUI_VOLAR
 {
     public partial class FrmDashboard : Form
     {
-        ///////////////////////////////////////////////////// Atributos "minimos" del dashboard /////////////////////////////////////
-        FrmLogin login;
-        public FlightPlanList planList;
-        public FlightPlan vueloA;
-        public FlightPlan vueloB;
-        public FlightPlan vueloSelecionado;
-        _03_Avisos av;
+        FrmLogin login; // Conserva la finestra d'inici de sessió que ha obert el dashboard.
+        public FlightPlanList planList; // Emmagatzema els plans de vol configurats.
+        public FlightPlan vueloA; // Conserva el pla de vol de l'avió A.
+        public FlightPlan vueloB; // Conserva el pla de vol de l'avió B.
+        public FlightPlan vueloSelecionado; // Conserva l'avió seleccionat actualment a la interfície.
+        _03_Avisos av; // Referencia la finestra utilitzada per mostrar avisos.
 
         ////////////////////////////////////////////////////// Atributos de Configuracion /////////////////////////////////////////////////////
-        public double dSeg;
-        public double tCicl;
-        int cont;
-        MethodChecker checker;
-        GesitonFicheros reader;
+        public double dSeg; // Desa la distància mínima de seguretat entre avions.
+        public double tCicl; // Desa la durada de cada cicle de simulació.
+        int cont; // Indica quin dels dos avions s'està configurant.
+        MethodChecker checker; // Valida les dades introduïdes per l'usuari.
+        GesitonFicheros reader; // Llegeix i desa plans de vol en fitxers.
         ////////////////////////////////////////////////////// Atributos Datos de Vuelo //////////////////////////////////////////////////////
-        string id;
-        double vel;
-        double xo;
-        double yo;
-        double xf;
-        double yf;
+        string id; // Desa l'identificador del vol introduït al formulari.
+        double vel; // Desa la velocitat introduïda per al vol.
+        double xo; // Desa la coordenada X inicial introduïda.
+        double yo; // Desa la coordenada Y inicial introduïda.
+        double xf; // Desa la coordenada X final introduïda.
+        double yf; // Desa la coordenada Y final introduïda.
         ////////////////////////////////////////////////////// Atributos Simulacion /////////////////////////////////////////////////////////
-        private readonly List<FlightPlan> volsCarregats;
-        Timer reloj = new Timer { Interval = 33 };
-        readonly Stack<Position[]> positions;
-        bool aviones_cargados;
-        bool conf_cargada;
-        bool datos_cargados;
-        ConflictDetector conflictDetector;
-        bool conflicto;
-        List<FlightPlan> vuelosEnConflicto;
-        public FlightPlanList vuelosSolucionados { get; set; }
-        Simulacion simulacion;
+        private readonly List<FlightPlan> volsCarregats; // Manté els vols que participen a la simulació activa.
+        Timer reloj = new Timer { Interval = 33 }; // Actualitza la simulació cada 33 mil·lisegons quan està en marxa.
+        readonly Stack<Position[]> positions; // Desa les posicions anteriors per poder desfer cicles.
+        bool aviones_cargados; // Indica si s'han definit o carregat els avions.
+        bool conf_cargada; // Indica si s'ha desat la configuració de simulació.
+        bool datos_cargados; // Indica si els vols ja s'han preparat per executar la simulació.
+        ConflictDetector conflictDetector; // Detecta i resol conflictes segons la distància de seguretat.
+        bool conflicto; // Indica si hi ha conflictes detectats.
+        List<FlightPlan> vuelosEnConflicto; // Guarda els vols implicats en conflictes.
+        public FlightPlanList vuelosSolucionados { get; set; } // Exposa els plans de vol després de resoldre conflictes.
 
-        // //
+        // Inicialitza els serveis, les dades per defecte i l'estat dels controls del dashboard.
         public FrmDashboard(FrmLogin login)
         {
-            InitializeComponent();
-            ConfigurarGrid();
-            positions = new Stack<Position[]>();
-            reader = new GesitonFicheros();
-            this.planList = new FlightPlanList();
-            this.checker = new MethodChecker();
-            this.login = login;
-            this.volsCarregats = new List<FlightPlan>();
-            cont = 1;
-            Frm_Editor_Aviones.Visible = true;
-            Frm_Radar_Panel.VueloSeleccionado += Radar_VueloSeleccionado;
-            Frm_DataGrid.CellEndEdit += Frm_DataGrid_CellEndEdit;
-            Frm_Dist_Text.Text = "50";
-            Frm_Time_Text.Text = "5";
-            //reloj.Tick += Reloj_Tick;
+            InitializeComponent(); // Crea els controls definits al dissenyador.
+            ConfigurarGrid(); // Prepara les columnes i les opcions de la graella de vols.
+            positions = new Stack<Position[]>(); // Crea l'historial de posicions per desfer moviments.
+            reader = new GesitonFicheros(); // Crea el gestor per importar i exportar plans.
+            this.planList = new FlightPlanList(); // Inicialitza la llista principal de plans de vol.
+            this.checker = new MethodChecker(); // Inicialitza el validador de dades.
+            this.login = login; // Guarda la finestra d'inici de sessió rebuda.
+            this.volsCarregats = new List<FlightPlan>(); // Inicialitza la llista de vols de la simulació.
+            cont = 1; // Selecciona l'avió A com a opció inicial de configuració.
+            Frm_Editor_Aviones.Visible = true; // Mostra inicialment el panell d'edició d'avions.
+            Frm_Radar_Panel.VueloSeleccionado += Radar_VueloSeleccionado; // Sincronitza la selecció del radar amb la graella.
+            Frm_DataGrid.CellEndEdit += Frm_DataGrid_CellEndEdit; // Valida els canvis de velocitat editats a la graella.
+            Frm_Dist_Text.Text = "50"; // Estableix la distància de seguretat inicial.
+            Frm_Time_Text.Text = "5"; // Estableix el temps inicial de cada cicle.
+            reloj.Tick += Reloj_Tick; // Connecta el temporitzador amb l'avanç d'un cicle.
 
-            aviones_cargados = false;
-            conf_cargada = false;
-            datos_cargados = false;
-            conflicto = false;
-            vuelosEnConflicto = new List<FlightPlan>();
-            simulacion = new Simulacion();
+            aviones_cargados = false; // Indica que encara no s'han carregat avions.
+            conf_cargada = false; // Indica que la configuració encara no està desada.
+            datos_cargados = false; // Indica que la simulació encara no s'ha preparat.
+            conflicto = false; // Comença sense cap conflicte detectat.
+            vuelosEnConflicto = new List<FlightPlan>(); // Inicialitza la llista de vols conflictius.
 
-            Frm_S_Cargar_Button.Enabled = false;
-            Frm_S_Start_Button.Enabled = false;
-            Frm_S_UnCiclo.Enabled = false;
-            Frm_S_Restart_Button.Enabled = false;
-            Frm_S_Stop_Button.Enabled = false;
-            Frm_S_PasoAnterior.Enabled = false;
-            Frm_S_Download_Button.Enabled = false;
+            Frm_S_Cargar_Button.Enabled = false; // Impedeix carregar avions abans de configurar vols i paràmetres.
+            Frm_S_Start_Button.Enabled = false; // Impedeix iniciar la simulació abans de carregar les dades.
+            Frm_S_UnCiclo.Enabled = false; // Impedeix avançar cicles abans de carregar les dades.
+            Frm_S_Restart_Button.Enabled = false; // Impedeix reiniciar una simulació encara no carregada.
+            Frm_S_Stop_Button.Enabled = false; // Impedeix aturar una simulació que encara no s'ha iniciat.
+            Frm_S_PasoAnterior.Enabled = false; // Impedeix desfer passos abans de tenir-ne l'historial.
+            Frm_S_Download_Button.Enabled = false; // Impedeix exportar abans de tenir plans de vol.
         }
 
+        // Tanca l'aplicació quan l'usuari activa l'opció de sortida.
         private void FrmExit_Click(object sender, EventArgs e)
         {
             Application.Exit(); // Tanca l'aplicació quan l'usuari prem el botó de sortida.
         }
+        // Mostra el panell d'edició dels paràmetres dels avions.
         private void Frm_Editor_Button_Click(object sender, EventArgs e)
         {
             Frm_Editor_Aviones.Visible = true; // Mostra el panell per editar els avions.
@@ -99,13 +98,14 @@ namespace GUI_VOLAR
 
         private void Frm_Config_Button_Click(object sender, EventArgs e)
         {
-            //AQUI SE MOSTRARAN DATOS DEL USUARIO EN UN FUTURO Y SE PERMITIRA CONFIGURAR EN PROFUNDIDAD EL PROGRAMA
+            // Aquest esdeveniment queda reservat per a futures opcions de configuració i dades d'usuari.
         }
 
         private void Frm_Help_Click(object sender, EventArgs e)
         {
-            //AQUI SE MOSTRARA UNA GUIA AL USUARIO EN DOCUMENTO PDF
+            // Aquest esdeveniment queda reservat per obrir una futura guia d'ajuda en PDF.
         }
+        // Selecciona l'avió A i neteja els camps abans de configurar-lo.
         private void Frm_Conf_AvionA_Button_Click(object sender, EventArgs e)
         {
             cont = 1; // Indica que s'està configurant l'avió A.
@@ -120,6 +120,7 @@ namespace GUI_VOLAR
 
         }
 
+        // Selecciona l'avió B i neteja els camps abans de configurar-lo.
         private void Frm_Conf_AvionB_Button_Click(object sender, EventArgs e)
         {
             cont = 2; // Indica que s'està configurant l'avió B.
@@ -133,6 +134,7 @@ namespace GUI_VOLAR
             Frm_Yf_Text.Text = null; // Neteja el camp de la coordenada final Y.
         }
 
+        // Llegeix, valida i desa les dades del vol seleccionat al formulari.
         private void Frm_Conf_Save_Button_Click(object sender, EventArgs e)
         {
             try                                                                         //  En caso que no haya ningun error de formato
@@ -163,7 +165,7 @@ namespace GUI_VOLAR
                 {                                                                       //  
                     if (cont == 1)                                                      //  Si el contador esta en 1
                     {                                                                   //
-                        if (vueloA != null)
+                        if (vueloA != null) // Actualitza la informació de l'avió A si ja s'havia creat.
                         {
                             vueloA.ActualizarVuelo(vueloA, id,
                             vel,
@@ -179,14 +181,14 @@ namespace GUI_VOLAR
                             xf,                                                         //  Su yo
                             yf,                                                         //  Su xf
                             vel);                                                       //  Su yf
-                        planList.AddFlightPlan(vueloA);
+                        planList.AddFlightPlan(vueloA); // Desa el pla de l'avió A a la llista principal.
                         av = new _03_Avisos("El Vuelo A esta creado!", conflicto, vuelosEnConflicto, dSeg);                  //  Crea la ventana de avisando del vuelo creado
                         av.ShowDialog(this);                                                  //  Abre la ventana de avisos
-                        aviones_cargados = true;
+                        aviones_cargados = true; // Indica que ja hi ha dades d'avions disponibles.
                     }                                                                   //
                     else if (cont == 2)                                                 //  Si el contador esta en 2
                     {
-                        if (vueloB != null)
+                        if (vueloB != null) // Actualitza la informació de l'avió B si ja s'havia creat.
                         {
                             vueloB.ActualizarVuelo(vueloB, id,
                             vel,
@@ -202,12 +204,12 @@ namespace GUI_VOLAR
                             xf,                                                         //  Su yo
                             yf,                                                         //  Su xf
                             vel);                                                       //  Su yf
-                        planList.AddFlightPlan(vueloB);
+                        planList.AddFlightPlan(vueloB); // Desa el pla de l'avió B a la llista principal.
                         av = new _03_Avisos("El Vuelo B esta creado!", conflicto, vuelosEnConflicto, dSeg);                  //  Crea la ventana de avisando del vuelo creado
                         av.ShowDialog(this);                                                  //  Abre la ventana de avisos
-                        aviones_cargados = true;
+                        aviones_cargados = true; // Indica que ja hi ha dades d'avions disponibles.
                     }
-                    if (conf_cargada && aviones_cargados)
+                    if (conf_cargada && aviones_cargados) // Activa les accions de simulació quan hi ha configuració i avions.
                     {
                         Frm_S_Cargar_Button.Enabled = true;
                         Frm_S_Start_Button.Enabled = true;
@@ -227,6 +229,7 @@ namespace GUI_VOLAR
             }
         }
 
+        // Llegeix i valida la distància de seguretat i el temps de cicle de la simulació.
         private void Frm_Conf_Save_DS_Button_Click(object sender, EventArgs e)
         {
             try 
@@ -248,10 +251,10 @@ namespace GUI_VOLAR
                 {                                                                       //
                     av = new _03_Avisos("Datos de simulacion Guardados!", conflicto, vuelosEnConflicto, dSeg);              //  Crea la ventana de avisos indicando que los datos para la simulacion estan bien guardados
                     av.ShowDialog(this);                                                      //  Abre la ventana de avisos
-                    conf_cargada = true;
-                    Frm_Radar_Panel.DistanciaSeguridad = dSeg;
+                    conf_cargada = true; // Indica que els paràmetres de simulació ja són vàlids.
+                    Frm_Radar_Panel.DistanciaSeguridad = dSeg; // Actualitza al radar la distància de seguretat configurada.
                 }
-                if(conf_cargada && aviones_cargados) 
+                if(conf_cargada && aviones_cargados) // Permet preparar la simulació quan s'han configurat vols i paràmetres.
                 {
                     Frm_S_Cargar_Button.Enabled = true;
                 }
@@ -265,6 +268,7 @@ namespace GUI_VOLAR
 
         }
 
+        // Omple el formulari amb dades de prova de l'avió que s'està configurant.
         private void Frm_Conf_Auto_Button_Click(object sender, EventArgs e)
         {
             if(cont == 1) // Carrega les dades de prova de l'avió A quan aquest és l'avió seleccionat.
@@ -287,6 +291,7 @@ namespace GUI_VOLAR
             }
         }
 
+        // Permet seleccionar un fitxer i carregar-ne els plans de vol.
         private void Frm_Conf_File_Button_Click(object sender, EventArgs e)
         {
             // Obre un selector de fitxers i el tanca automàticament quan acaba l'operació.
@@ -306,7 +311,7 @@ namespace GUI_VOLAR
                 planList = reader.CargarVuelosDesdeFichero(); // Converteix les dades del fitxer en plans de vol.
                 av = new _03_Avisos(reader.EstadoFichero(), conflicto, vuelosEnConflicto, dSeg); // Prepara un avís amb el resultat de la lectura.
                 aviones_cargados = true; // Indica que ja s'han carregat els avions.
-                if (conf_cargada && aviones_cargados)
+                if (conf_cargada && aviones_cargados) // Activa els controls de simulació si ja hi ha paràmetres vàlids.
                 {
                     Frm_S_Cargar_Button.Enabled = true;
                     Frm_S_Start_Button.Enabled = true;
@@ -319,99 +324,108 @@ namespace GUI_VOLAR
                 av.ShowDialog(this); // Mostra el resultat de carregar el fitxer.
             }
         }
-        ///////////////////////////////////////////// Simulation Control, funciones para dibujar aviones /////////////////////////////////////
+        ///////////////////////////////////////////// Control de simulació i moviment dels avions /////////////////////////////////////
         
-        //public void GuardarPosiciones() 
-        //{
-        //    // Crea una còpia de les posicions actuals per poder desfer un cicle.
-        //    Position[] foto = new Position[volsCarregats.Count];
-        //    for (int i = 0; i < foto.Length; i++) // Recorre tots els avions per guardar-ne la posició.
-        //    {
-        //        foto[i] = volsCarregats[i].GetcurrentPosition(); // Desa la posició actual de l'avió a la còpia.
-        //    }
-        //    positions.Push(foto); // Afegeix la còpia a l'historial de posicions.
-        //}
+        // Guarda les posicions actuals dels vols per permetre desfer un cicle.
+        public void GuardarPosiciones() 
+        {
+            // Crea una còpia de les posicions actuals per poder desfer un cicle.
+            Position[] foto = new Position[volsCarregats.Count];
+            for (int i = 0; i < foto.Length; i++) // Recorre tots els avions per guardar-ne la posició.
+            {
+                foto[i] = volsCarregats[i].GetcurrentPosition(); // Desa la posició actual de l'avió a la còpia.
+            }
+            positions.Push(foto); // Afegeix la còpia a l'historial de posicions.
+        }
 
-        //public void DeshacerPaso() 
-        //{
-        //    if (positions.Count == 0) return; // No pot desfer cap pas si l'historial és buit.
+        // Restaura les posicions guardades del cicle anterior i refresca la interfície.
+        public void DeshacerPaso() 
+        {
+            if (positions.Count == 0) return; // No pot desfer cap pas si l'historial és buit.
 
-        //    reloj.Stop(); // Atura la simulació abans de restaurar les posicions.
-        //    Position[] foto = positions.Pop(); // Recupera l'última còpia desada.
-        //    for (int i = 0; i < foto.Length && i < volsCarregats.Count; i++) // Recorre només les posicions i avions disponibles.
-        //    {
-        //        volsCarregats[i].SetcurrentPosition(foto[i]); // Restaura la posició anterior de cada avió.
-        //    }
-        //    Frm_Radar_Panel.Invalidate(); // Redibuixa el radar amb les posicions restaurades.
-        //    ActualizarGrid(); // Actualitza la graella amb les posicions restaurades.
-        //}
-        //public void AvanzarCiclo() 
-        //{
-        //    bool mov = false;
-        //    foreach (FlightPlan plan in volsCarregats) // Comprova si algun avió encara no ha arribat al destí.
-        //    {
-        //        if (!plan.HasArrived()){ mov = true; break; } // Marca que hi ha moviment pendent i deixa de comprovar avions.
-        //    }
+            reloj.Stop(); // Atura la simulació abans de restaurar les posicions.
+            Position[] foto = positions.Pop(); // Recupera l'última còpia desada.
+            for (int i = 0; i < foto.Length && i < volsCarregats.Count; i++) // Recorre només les posicions i avions disponibles.
+            {
+                volsCarregats[i].SetcurrentPosition(foto[i]); // Restaura la posició anterior de cada avió.
+            }
+            Frm_Radar_Panel.Invalidate(); // Redibuixa el radar amb les posicions restaurades.
+            ActualizarGrid(); // Actualitza la graella amb les posicions restaurades.
+        }
+        // Mou els avions un cicle i actualitza el radar i la graella.
+        public void AvanzarCiclo() 
+        {
+            bool mov = false;
+            foreach (FlightPlan plan in volsCarregats) // Comprova si algun avió encara no ha arribat al destí.
+            {
+                if (!plan.HasArrived()){ mov = true; break; } // Marca que hi ha moviment pendent i deixa de comprovar avions.
+            }
 
-        //    if (!mov) return; // No avança la simulació si tots els avions ja han arribat.
-        //    GuardarPosiciones(); // Desa les posicions abans de moure els avions.
-        //    foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats a la simulació.
-        //    {
-        //        plan.Mover(tCicl); // Mou l'avió durant el temps de cicle configurat.
-        //    }
-        //    Frm_Radar_Panel.Invalidate(); // Redibuixa al radar les noves posicions.
-        //    ActualizarGrid(); // Actualitza la informació de la graella.
-        //}
-        //private void Reloj_Tick(object sender, EventArgs e) 
-        //{
-        //    AvanzarCiclo(); // Avança un cicle quan el temporitzador genera un tic.
-        //}
-        //private void Frm_S_Cargar_Button_Click(object sender, EventArgs e)
-        //{
-        //    Frm_Radar_Panel.Vuelos.Clear(); // Elimina del radar els avions carregats anteriorment.
-        //    volsCarregats.Clear(); // Buida la llista d'avions de la simulació.
-        //    positions.Clear(); // Neteja l'historial de posicions anterior.
-        //    for (int i = 0; i < 10; i++) // Recorre els espais de plans de vol disponibles.
-        //    {
-        //        FlightPlan plan = planList.GetFlightPlan(i); // Recupera el pla de vol de la posició actual.
-        //        if (planList.GetFlightPlan(i) != null) // Continua només si hi ha un avió configurat.
-        //        {
-        //            plan.Restart(); // Retorna l'avió a la posició inicial.
-        //            volsCarregats.Add(plan); // Afegeix l'avió a la llista de simulació.
-        //            Frm_Radar_Panel.Vuelos.Add(plan); // Afegeix l'avió a la col·lecció que dibuixa el radar.
-        //        }
-        //    }
-        //    conflictDetector = new ConflictDetector(planList, dSeg); // Crea el detector amb la distància de seguretat actual.
-        //    Frm_Radar_Panel.Invalidate(); // Redibuixa els avions al radar.
-        //    GuardarPosiciones(); // Desa les posicions inicials per permetre desfer un pas.
-        //    CargarGrid(); // Mostra els avions carregats a la graella.
-        //    datos_cargados = true; // Indica que la simulació ja té les dades preparades.
-        //    if (datos_cargados) 
-        //    {
-        //        Frm_S_Start_Button.Enabled = true;
-        //        Frm_S_UnCiclo.Enabled = true;
-        //        Frm_S_Restart_Button.Enabled = true;
-        //        Frm_S_Stop_Button.Enabled = true;
-        //        Frm_S_PasoAnterior.Enabled = true;
-        //        Frm_S_Download_Button.Enabled = true;
-        //    }
-        //}
+            if (!mov) return; // No avança la simulació si tots els avions ja han arribat.
+            GuardarPosiciones(); // Desa les posicions abans de moure els avions.
+            foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats a la simulació.
+            {
+                plan.Mover(tCicl); // Mou l'avió durant el temps de cicle configurat.
+            }
+            Frm_Radar_Panel.Invalidate(); // Redibuixa al radar les noves posicions.
+            ActualizarGrid(); // Actualitza la informació de la graella.
+        }
+        // Avança la simulació cada vegada que el temporitzador genera un tic.
+        private void Reloj_Tick(object sender, EventArgs e) 
+        {
+            AvanzarCiclo(); // Avança un cicle quan el temporitzador genera un tic.
+        }
+        // Carrega els plans a la simulació, inicialitza la detecció de conflictes i prepara la graella.
+        private void Frm_S_Cargar_Button_Click(object sender, EventArgs e)
+        {
+            Frm_Radar_Panel.Vuelos.Clear(); // Elimina del radar els avions carregats anteriorment.
+            volsCarregats.Clear(); // Buida la llista d'avions de la simulació.
+            positions.Clear(); // Neteja l'historial de posicions anterior.
+            for (int i = 0; i < 10; i++) // Recorre els espais de plans de vol disponibles.
+            {
+                FlightPlan plan = planList.GetFlightPlan(i); // Recupera el pla de vol de la posició actual.
+                if (planList.GetFlightPlan(i) != null) // Continua només si hi ha un avió configurat.
+                {
+                    plan.Restart(); // Retorna l'avió a la posició inicial.
+                    volsCarregats.Add(plan); // Afegeix l'avió a la llista de simulació.
+                    Frm_Radar_Panel.Vuelos.Add(plan); // Afegeix l'avió a la col·lecció que dibuixa el radar.
+                }
+            }
+            conflictDetector = new ConflictDetector(planList, dSeg); // Crea el detector amb la distància de seguretat actual.
+            Frm_Radar_Panel.Invalidate(); // Redibuixa els avions al radar.
+            GuardarPosiciones(); // Desa les posicions inicials per permetre desfer un pas.
+            CargarGrid(); // Mostra els avions carregats a la graella.
+            datos_cargados = true; // Indica que la simulació ja té les dades preparades.
+            if (datos_cargados) // Habilita els controls un cop els avions ja són a punt per simular.
+            {
+                Frm_S_Start_Button.Enabled = true;
+                Frm_S_UnCiclo.Enabled = true;
+                Frm_S_Restart_Button.Enabled = true;
+                Frm_S_Stop_Button.Enabled = true;
+                Frm_S_PasoAnterior.Enabled = true;
+                Frm_S_Download_Button.Enabled = true;
+            }
+        }
 
+        // Avança manualment un únic cicle de la simulació.
         private void Frm_S_UnCiclo_Click(object sender, EventArgs e)
         {
             simulacion.AvanzarCiclo(); // Avança manualment un sol cicle de la simulació.
         }
 
+        // Inicia l'avanç automàtic de la simulació.
         private void Frm_S_Start_Button_Click(object sender, EventArgs e)
         {
             simulacion.Iniciar(); // Inicia el temporitzador que mou els avions periòdicament.
         }
 
+        // Pausa l'avanç automàtic de la simulació.
         private void Frm_S_Stop_Button_Click(object sender, EventArgs e)
         {
             simulacion.Parar(); // Atura el temporitzador i pausa el moviment dels avions.
         }
 
+        // Reinicia les posicions i velocitats dels avions carregats.
         private void Frm_S_Restart_Button_Click(object sender, EventArgs e)
         {
             //reloj.Stop(); // Atura la simulació abans de reiniciar-la.
@@ -428,17 +442,20 @@ namespace GUI_VOLAR
             ActualizarGrid(); // Actualitza la graella amb les dades reiniciades.
         }
 
+        // Desfà l'últim cicle de simulació.
         private void Frm_S_PasoAnterior_Click(object sender, EventArgs e)
         {
             simulacion.DeshacerPaso(); // Restaura les posicions del pas anterior.
         }
 
+        // Sincronitza la selecció d'un avió al radar amb la fila de la graella.
         private void Radar_VueloSeleccionado(object sender, FlightPlan plan) 
         {
             vueloSelecionado = plan; // Desa quin avió s'ha seleccionat al radar.
             SeleccionarEnGrid(plan); // Selecciona també la fila corresponent a la graella.
         }
 
+        // Actualitza la graella i el radar perquè reflecteixin l'estat actual dels vols.
         public void RefrescarVista()
         {
             ActualizarGrid(); // Refresca les dades de la graella.
@@ -446,6 +463,7 @@ namespace GUI_VOLAR
         }
 
 
+        // Aplica als plans actius i principals les velocitats modificades per la resolució de conflictes.
         public void AplicarVelocidades(List<FlightPlan> vuelosModificados)
         {
             if (vuelosModificados == null) return; // Surt si no s'ha rebut cap llista de velocitats modificades.
@@ -484,6 +502,7 @@ namespace GUI_VOLAR
             RefrescarVista(); // Mostra a la interfície les velocitats actualitzades.
         }
 
+        // Demana al detector que resolgui els conflictes i retorna els vols modificats.
         public List<FlightPlan> ResolverConflictos()
         {
             if (conflictDetector == null) // Evita resoldre conflictes abans de crear el detector.
@@ -507,7 +526,8 @@ namespace GUI_VOLAR
             return cambiados; // Retorna els avions als quals s'ha modificat la velocitat.
         }
 
-        ///////////////////////////////////////////// DATA GRID ////////////////////////////////////
+        ///////////////////////////////////////////// Configuració i actualització de la graella ////////////////////////////////////
+        // Crea les columnes, estableix l'edició permesa i millora el dibuix de la graella.
         public void ConfigurarGrid() 
         {
             Frm_DataGrid.Columns.Clear(); // Elimina les columnes actuals abans de configurar la graella.
@@ -527,16 +547,18 @@ namespace GUI_VOLAR
             Frm_DataGrid.AllowUserToAddRows = false; // Evita que s'afegeixin files que no corresponguin a vols.
             Frm_DataGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect; // Selecciona la fila sencera quan s'hi fa clic.
             Frm_DataGrid.MultiSelect = false; // Limita la selecció a una sola fila.
-            Frm_DataGrid.DefaultCellStyle.SelectionBackColor = Color.Orange;
-            Frm_DataGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40);
-            Frm_DataGrid.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.Orange;
-            Frm_DataGrid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40);
+            Frm_DataGrid.DefaultCellStyle.SelectionBackColor = Color.Orange; // Defineix el color de fons de la fila seleccionada.
+            Frm_DataGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40); // Defineix el color del text seleccionat.
+            Frm_DataGrid.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.Orange; // Manté el color de selecció a les files alternes.
+            Frm_DataGrid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40); // Manté el text llegible a les files alternes seleccionades.
 
+            // Activa el doble buffer per reduir el parpelleig quan es refresca la graella.
             typeof(DataGridView).GetProperty("DoubleBuffered",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .SetValue(Frm_DataGrid, true, null);
         }
 
+        // Crea una fila per a cada avió carregat i mostra les seves dades a la graella.
         public void CargarGrid() 
         {
             Frm_DataGrid.Columns.Clear(); // Neteja les columnes per reconstruir la graella de vols.
@@ -571,6 +593,7 @@ namespace GUI_VOLAR
             }
         }
 
+        // Refresca les posicions i velocitats visibles i actualitza els indicadors de conflicte.
         public void ActualizarGrid()
         {
             foreach (DataGridViewRow fila in Frm_DataGrid.Rows) // Actualitza cada fila de la graella.
@@ -595,6 +618,7 @@ namespace GUI_VOLAR
             ActualizarConflictosGrid(); // Actualitza els colors de les files segons els conflictes actuals.
         }
 
+        // Selecciona la fila de la graella que correspon al pla de vol indicat.
         public void SeleccionarEnGrid(FlightPlan plan)
         {
             Frm_DataGrid.ClearSelection(); // Desselecciona la fila activa abans de buscar la nova.
@@ -619,6 +643,7 @@ namespace GUI_VOLAR
             }
         }
 
+        // Actualitza la selecció del radar quan l'usuari selecciona una fila de la graella.
         private void Frm_DataGrid_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return; // Ignora els clics sobre la capçalera o fora de les files.
@@ -632,13 +657,14 @@ namespace GUI_VOLAR
             filaSeleccionada.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40); // Ajusta el color del text seleccionat.
         }
 
+        // Ressalta amb colors les files dels avions inclosos a la llista de conflictes.
         private void PintarConflictos(IEnumerable<FlightPlan> vuelosEnConflicto)
         {
             // Primero restauramos el color normal de todas las filas
             foreach (DataGridViewRow fila in Frm_DataGrid.Rows) // Restaura primer l'estil de selecció de totes les files.
             {
-                fila.DefaultCellStyle.SelectionBackColor = Color.Orange;
-                fila.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40);
+                fila.DefaultCellStyle.SelectionBackColor = Color.Orange; // Restaura el fons de selecció habitual.
+                fila.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40); // Restaura el color de text de selecció habitual.
             }
 
             // Pintamos de rojo los aviones implicados en conflictos
@@ -654,12 +680,13 @@ namespace GUI_VOLAR
                     fila.DefaultCellStyle.ForeColor = Color.White; // Canvia el text a blanc per mantenir-ne el contrast.
 
                     // Conservamos el naranja cuando el usuario selecciona la fila
-                    fila.DefaultCellStyle.SelectionBackColor = Color.Orange;
-                    fila.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40);
+                    fila.DefaultCellStyle.SelectionBackColor = Color.Orange; // Conserva el ressaltat quan la fila conflictiva està seleccionada.
+                    fila.DefaultCellStyle.SelectionForeColor = Color.FromArgb(10, 20, 40); // Manté el text llegible en seleccionar-la.
                 }
             }
         }
 
+        // Valida i aplica el canvi de velocitat editat a una fila de la graella.
         private void Frm_DataGrid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return; // Ignora l'esdeveniment si no correspon a una fila de dades.
@@ -707,6 +734,7 @@ namespace GUI_VOLAR
             }
         }
 
+        // Recalcula els conflictes i actualitza els colors de les files i el radar.
         private void ActualizarConflictosGrid()
         {
             List<FlightPlan> conflictos = // Obté els conflictes actuals per actualitzar els colors de la graella.
@@ -732,6 +760,7 @@ namespace GUI_VOLAR
             Frm_Radar_Panel.Invalidate(); // Redibuixa el radar perquè reflecteixi l'estat actual dels conflictes.
         }
 
+        // Exporta a un fitxer de text els plans de vol disponibles.
         private void Frm_S_Download_Button_Click(object sender, EventArgs e)
         {
             // Se juntan los vuelos de planList en una lista

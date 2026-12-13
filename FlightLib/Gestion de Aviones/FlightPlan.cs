@@ -22,10 +22,14 @@ namespace FlightLib
         double velocidad;                                                                       
         double angulo;
         double velocidadInicial;
+        string companyname;
+        string telefono;
+        string email;
+
 
 
         //////////////////////////////////////////////////////////////    Constructor   ///////////////////////////////////////////////////////////////////
-        public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad)
+        public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad, string companyname, string telefono, string email)
         {
             this.id = id;                                                                       //  Inicializamos el Identificador
             this.currentPosition = new Position(cpx, cpy);                                      //  Inicializamos la pos Actual
@@ -34,6 +38,13 @@ namespace FlightLib
             this.velocidad = velocidad;                                                         //  Inicializamos la velocidad
             angulo = Math.Atan((fpy - cpy) / (fpx - cpx));
             this.velocidadInicial = velocidad;
+            this.companyname = companyname;
+            this.telefono = telefono;
+            this.email = email;
+        }
+        public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad) // Manté disponible el constructor antic.
+            : this(id, cpx, cpy, fpx, fpy, velocidad, string.Empty, string.Empty, string.Empty) // Crida el constructor complet i deixa les dades de l'empresa buides.
+        {
         }
         ////////////////////////////////////////////////////////////////    Metodos GET   /////////////////////////////////////////////////////////////////////
 
@@ -55,6 +66,12 @@ namespace FlightLib
         { return velocidad * Math.Sin(angulo); }
         public double GetVelocidadInicial()                                                       //  Metodo Get para la velocidad inicial del avion
         { return this.velocidadInicial; }
+        public string GetCompanyName()
+        { return this.companyname; } 
+        public string GetCompanyTelephone()
+        { return this.telefono;}
+        public string GetCompanyEmail()
+        { return this.email;}
 
         ////////////////////////////////////////////////////////////////    Metodos SET   //////////////////////////////////////////////////////////////////////
         public void Setid(string id)                                                            //  Metodo Set para el Identificador del Avion 
@@ -67,6 +84,12 @@ namespace FlightLib
         { this.finalPosition = fP; }
         public void SetVelocidad(double velocidad)                                              //  Metodo Set para la variable velocidad
         { this.velocidad = velocidad; }
+        public void SetCompanyName(string companyName)
+        { this.companyname = companyName;}
+        public void SetCompanyTelephone(string companyTelephone)
+        { this.telefono = companyTelephone;}
+        public void SetCompanyEmail(string companyEmail)
+        { this.email = companyEmail;}
 
         ////////////////////////////////////////////////////////////    Metodos booleanos   /////////////////////////////////////////////////////////////////////
         public bool EstaDestino()                                                               //  Metodo para comporbar si el avion esta en Destion

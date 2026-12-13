@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using FlightLib;
+using FlightLib.Base_de_Datos;
 
 namespace Pruebas_GUI_Volar
 {
@@ -56,6 +57,9 @@ namespace Pruebas_GUI_Volar
                 YoBox.Text = null;
                 XfBox.Text = null;
                 YfBox.Text = null;
+                NombreCompanyiaBox.Text = null;
+                TelefonoBox.Text = null;
+                EmailBox.Text = null;
 
             }                                                                           //
             else cont = 0;                                                              //  Sino por si acaso ponemos siempre el contador a 0
@@ -86,8 +90,40 @@ namespace Pruebas_GUI_Volar
                     av = new AvisosBox(checker.check_pos(xo, yo, xf, yf));              //  Crea la ventana de avisos con los datos del checker
                     av.Show(this);                                                      //  Abre la ventana de avisos
                 }                                                                       //
+                else if (string.IsNullOrWhiteSpace(NombreCompanyiaBox.Text) ||
+                         string.IsNullOrWhiteSpace(TelefonoBox.Text) ||
+                         string.IsNullOrWhiteSpace(EmailBox.Text))
+                {
+                    av = new AvisosBox("Cal introduir el nom, el telèfon i el correu de la companyia.");
+                    av.Show(this);
+                }
+                else if (checker.check_email(EmailBox.Text) != "0")
+                {
+                    av = new AvisosBox(checker.check_email(EmailBox.Text));
+                    av.Show(this);
+                }
+                else if (checker.check_telephone(TelefonoBox.Text) != "0")
+                {
+                    av = new AvisosBox(checker.check_telephone(TelefonoBox.Text));
+                    av.Show(this);
+                }
                 else                                                                    //  Si todo esta en orden
                 {                                                                       //  
+                    string companyPersistenceWarning = null;
+                    try
+                    {
+                        new FlightCompanyRepository().AddOrUpdateCompany(new FlightCompanies
+                        {
+                            Name = NombreCompanyiaBox.Text.Trim(),
+                            Telephone = TelefonoBox.Text.Trim(),
+                            Email = EmailBox.Text.Trim()
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        companyPersistenceWarning = "El vol es crearà, però no s'han pogut desar les dades de la companyia: " + ex.Message;
+                    }
+
                     if (cont == 1)                                                      //  Si el contador esta en 1
                     {                                                                   //
                         menu.vueloA = new FlightPlan                                    //  Le damos los datos pertinentes al vueloA
@@ -96,9 +132,12 @@ namespace Pruebas_GUI_Volar
                             yo,                                                         //  Su xo
                             xf,                                                         //  Su yo
                             yf,                                                         //  Su xf
-                            vel);                                                       //  Su yf
+                            vel,                                                        //  Su velocidad
+                            NombreCompanyiaBox.Text.Trim(),                             //  Desa el nom de la companyia introduït.
+                            TelefonoBox.Text.Trim(),                                    //  Desa el telèfon de la companyia introduït.
+                            EmailBox.Text.Trim());                                      //  Desa el correu de la companyia introduït.
                         menu.planList.AddFlightPlan(menu.vueloA);
-                        av = new AvisosBox("El Vuelo A esta creado!");                  //  Crea la ventana de avisando del vuelo creado
+                        av = new AvisosBox(companyPersistenceWarning ?? "El Vuelo A esta creado!"); // Mostra el resultat de la creació i la persistència.
                         av.Show(this);                                                  //  Abre la ventana de avisos
                     }                                                                   //
                     else if (cont == 2)                                                 //  Si el contador esta en 2
@@ -109,9 +148,12 @@ namespace Pruebas_GUI_Volar
                             yo,                                                         //  Su xo
                             xf,                                                         //  Su yo
                             yf,                                                         //  Su xf
-                            vel);                                                       //  Su yf
+                            vel,                                                        //  Su velocidad
+                            NombreCompanyiaBox.Text.Trim(),                             //  Desa el nom de la companyia introduït.
+                            TelefonoBox.Text.Trim(),                                    //  Desa el telèfon de la companyia introduït.
+                            EmailBox.Text.Trim());                                      //  Desa el correu de la companyia introduït.
                         menu.planList.AddFlightPlan(menu.vueloB);
-                        av = new AvisosBox("El Vuelo B esta creado!");                  //  Crea la ventana de avisando del vuelo creado
+                        av = new AvisosBox(companyPersistenceWarning ?? "El Vuelo B esta creado!"); // Mostra el resultat de la creació i la persistència.
                         av.Show(this);                                                  //  Abre la ventana de avisos
                     }                                                                   //
                 }                                                                       //
@@ -161,11 +203,46 @@ namespace Pruebas_GUI_Volar
                 {
                     return;
                 }
-                reader.GestionarFicheros(selector.FileName);
-                reader.CargarVuelosDesdeFichero();
-                av = new AvisosBox(reader.EstadoFichero());
-                av.Show(this);
+                try
+                {
+                    reader.GestionarFicheros(selector.FileName);
+                    FlightPlanList vuelos = reader.CargarVuelosDesdeFichero();
+                    if (vuelos != null)
+                    {
+                        menu.planList = vuelos;
+                        menu.vueloA = vuelos.GetFlightPlan(0);
+                        menu.vueloB = vuelos.GetFlightPlan(1);
+                    }
+
+                    av = new AvisosBox(reader.EstadoFichero());
+                    av.Show(this);
+                }
+                catch (Exception ex)
+                {
+                    av = new AvisosBox("No s'ha pogut llegir el fitxer: " + ex.Message);
+                    av.Show(this);
+                }
             }
+        }
+
+        private void Nombre_Companyia_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void NombreCompanyiaBox_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void TelefonoBox_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void EmailBox_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

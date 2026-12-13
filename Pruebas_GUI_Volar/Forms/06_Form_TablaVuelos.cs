@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Forms;
 using FlightLib;
+using FlightLib.Base_de_Datos;
 
 namespace Pruebas_GUI_Volar.Forms
 {
@@ -9,22 +12,22 @@ namespace Pruebas_GUI_Volar.Forms
         // =========================================================================
         // 1. ATRIBUTS (Variables de la classe)
         // =========================================================================
-        private FlightPlan v1; 
-        private FlightPlan v2; 
+        private readonly List<FlightPlan> vuelos;
+        private readonly MethodChecker checker = new MethodChecker();
+        private bool cargandoDatos;
 
         // =========================================================================
         // 2. CONSTRUCTOR
         // =========================================================================
-        public Form_TablaVuelos(FlightPlan vuelo1, FlightPlan vuelo2)
+        public Form_TablaVuelos(IEnumerable<FlightPlan> vuelos)
         {
-            InitializeComponent(); 
-
-            this.v1 = vuelo1;
-            this.v2 = vuelo2;
+            InitializeComponent();
+            this.vuelos = new List<FlightPlan>(vuelos ?? new List<FlightPlan>());
 
             CargarDatosEnTabla();
             dataGridView1.CellClick += DataGridView1_CellClick;
             dataGridView1.CellValueChanged += DataGridView1_CellValueChanged;
+            dataGridView1.CurrentCellDirtyStateChanged += DataGridView1_CurrentCellDirtyStateChanged;
         }
 
        
@@ -47,32 +50,31 @@ namespace Pruebas_GUI_Volar.Forms
             dataGridView1.Columns.Add("PosActual", "Posición Actual");
             dataGridView1.Columns.Add("PosFinal", "Posición Final");
             dataGridView1.Columns.Add("Velocidad", "Velocidad");
+            dataGridView1.Columns.Add("CompanyName", "Compañía");
+            dataGridView1.Columns.Add("CompanyTelephone", "Teléfono");
+            dataGridView1.Columns.Add("CompanyEmail", "Email");
+            dataGridView1.Columns["ID"].ReadOnly = true;
+            dataGridView1.Columns["PosActual"].ReadOnly = true;
+            dataGridView1.Columns["PosFinal"].ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
 
-           
-            if (v1 != null)
+            cargandoDatos = true;
+            foreach (FlightPlan vuelo in vuelos)
             {
-                Position posAct1 = v1.GetcurrentPosition();
-                Position posFin1 = v1.GetfinalPosition();
-
-                string textoPosActual1 = "(" + posAct1.GetX().ToString("F2") + ", " + posAct1.GetY().ToString("F2") + ")";
-                string textoPosFinal1 = "(" + posFin1.GetX().ToString("F2") + ", " + posFin1.GetY().ToString("F2") + ")";
-
-                // Afegim la fila del Vol 1
-                dataGridView1.Rows.Add(v1.Getid(), textoPosActual1, textoPosFinal1, v1.GetVelocidad().ToString("F2"));
+                Position posActual = vuelo.GetcurrentPosition();
+                Position posFinal = vuelo.GetfinalPosition();
+                int rowIndex = dataGridView1.Rows.Add(
+                    vuelo.Getid(),
+                    "(" + posActual.GetX().ToString("F2") + ", " + posActual.GetY().ToString("F2") + ")",
+                    "(" + posFinal.GetX().ToString("F2") + ", " + posFinal.GetY().ToString("F2") + ")",
+                    vuelo.GetVelocidad().ToString("F2"),
+                    vuelo.GetCompanyName(),
+                    vuelo.GetCompanyTelephone(),
+                    vuelo.GetCompanyEmail());
+                dataGridView1.Rows[rowIndex].Tag = vuelo;
             }
 
-            
-            if (v2 != null)
-            {
-                Position posAct2 = v2.GetcurrentPosition();
-                Position posFin2 = v2.GetfinalPosition();
-
-                string textoPosActual2 = "(" + posAct2.GetX().ToString("F2") + ", " + posAct2.GetY().ToString("F2") + ")";
-                string textoPosFinal2 = "(" + posFin2.GetX().ToString("F2") + ", " + posFin2.GetY().ToString("F2") + ")";
-
-                // Afegim la fila del Vol 2
-                dataGridView1.Rows.Add(v2.Getid(), textoPosActual2, textoPosFinal2, v2.GetVelocidad().ToString("F2"));
-            }
+            cargandoDatos = false;
         }
         // =========================================================================
         // 4. FUNCIO PER ENSENYAR DISTANCIA ENTRE VOLS
@@ -80,28 +82,12 @@ namespace Pruebas_GUI_Volar.Forms
         private void DataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             // Comprovem que s'ha clicat una fila vàlida i no la capçalera
-            if (e.ColumnIndex == 3)
+            if (e.RowIndex >= 0 && e.RowIndex < dataGridView1.Rows.Count &&
+                e.ColumnIndex >= 0 && e.ColumnIndex < dataGridView1.Columns.Count)
             {
-                return; // Ignorem clics a la columna de Velocidad
-            }
-            if (e.RowIndex >= 0 && e.RowIndex < ( dataGridView1.Rows.Count -1 ))
-            {
-                string idSeleccionat = dataGridView1.Rows[e.RowIndex].Cells["ID"].Value.ToString();
-
-                FlightPlan seleccionat = null;
-                FlightPlan altre = null;
-
-                
-                if (v1 != null && v1.Getid() == idSeleccionat)
-                {
-                    seleccionat = v1;
-                    altre = v2;
-                }
-                else if (v2 != null && v2.Getid() == idSeleccionat)
-                {
-                    seleccionat = v2;
-                    altre = v1;
-                }
+                if (e.ColumnIndex >= 3) return;
+                FlightPlan seleccionat = dataGridView1.Rows[e.RowIndex].Tag as FlightPlan;
+                FlightPlan altre = vuelos.Find(v => v != seleccionat);
 
                 // Si tenim tots dos vols, calculem la distància 
                 if (seleccionat != null && altre != null)
@@ -133,40 +119,71 @@ namespace Pruebas_GUI_Volar.Forms
 
         private void DataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
-            // Comprovem que s'ha modificat una fila vàlida i que és la columna de la velocitat
-            if (e.RowIndex >= 0 && e.ColumnIndex == 3)
+            if (cargandoDatos || e.RowIndex < 0 || e.RowIndex >= dataGridView1.Rows.Count) return;
+
+            FlightPlan vuelo = dataGridView1.Rows[e.RowIndex].Tag as FlightPlan;
+            if (vuelo == null) return;
+
+            string columnName = dataGridView1.Columns[e.ColumnIndex].Name;
+            try
             {
-                try
+                if (columnName == "Velocidad")
                 {
-                    //ID del vol de la fila modificada
-                    string idSeleccionat = dataGridView1.Rows[e.RowIndex].Cells["ID"].Value.ToString();
-
-                    double novaVelocitat = Convert.ToDouble(dataGridView1.Rows[e.RowIndex].Cells["Velocidad"].Value);
-
-                    if (novaVelocitat <= 0)
+                    double nuevaVelocidad;
+                    if (!double.TryParse(Convert.ToString(dataGridView1.Rows[e.RowIndex].Cells[columnName].Value),
+                        NumberStyles.Float, CultureInfo.CurrentCulture, out nuevaVelocidad) ||
+                        checker.check_vel(nuevaVelocidad) != "0")
                     {
-                        MessageBox.Show("La velocidad debe ser un número positivo.");
+                        MessageBox.Show("La velocidad introducida no es válida.");
+                        CargarDatosEnTabla();
                         return;
                     }
 
-                    //Actualitzem velocitat i reiniciem
-                    if (v1 != null && v1.Getid() == idSeleccionat )
+                    vuelo.SetVelocidad(nuevaVelocidad);
+                    return;
+                }
+
+                if (columnName == "CompanyName" || columnName == "CompanyTelephone" || columnName == "CompanyEmail")
+                {
+                    string name = Convert.ToString(dataGridView1.Rows[e.RowIndex].Cells["CompanyName"].Value).Trim();
+                    string telephone = Convert.ToString(dataGridView1.Rows[e.RowIndex].Cells["CompanyTelephone"].Value).Trim();
+                    string email = Convert.ToString(dataGridView1.Rows[e.RowIndex].Cells["CompanyEmail"].Value).Trim();
+
+                    string validationError = string.IsNullOrWhiteSpace(name)
+                        ? "Cal indicar el nom de la companyia."
+                        : checker.check_telephone(telephone);
+                    if (validationError == "0") validationError = checker.check_email(email);
+
+                    if (validationError != "0")
                     {
-                        v1.SetVelocidad(novaVelocitat);
-                        
-                    }
-                    else if (v2 != null && v2.Getid() == idSeleccionat)
-                    {
-                        v2.SetVelocidad(novaVelocitat);
-                        
+                        MessageBox.Show(validationError);
+                        CargarDatosEnTabla();
+                        return;
                     }
 
-                    this.Close();
+                    new FlightCompanyRepository().AddOrUpdateCompany(new FlightCompanies
+                    {
+                        Name = name,
+                        Telephone = telephone,
+                        Email = email
+                    });
+                    vuelo.SetCompanyName(name);
+                    vuelo.SetCompanyTelephone(telephone);
+                    vuelo.SetCompanyEmail(email);
                 }
-                catch (FormatException)
-                {
-                    MessageBox.Show("Introdueix un numero");
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No s'ha pogut desar el canvi: " + ex.Message);
+                CargarDatosEnTabla();
+            }
+        }
+
+        private void DataGridView1_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (dataGridView1.IsCurrentCellDirty)
+            {
+                dataGridView1.CommitEdit(DataGridViewDataErrorContexts.Commit);
             }
         }
     }
