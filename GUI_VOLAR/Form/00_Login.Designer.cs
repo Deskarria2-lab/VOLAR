@@ -33,21 +33,21 @@
             this.label6 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
-            this.FrmButton = new System.Windows.Forms.Button();
-            this.FrmTextBox2 = new System.Windows.Forms.TextBox();
+            this.IniciarSesionBut = new System.Windows.Forms.Button();
+            this.TextBoxContraseña = new System.Windows.Forms.TextBox();
             this.FrmLabel2 = new System.Windows.Forms.Label();
-            this.FrmTextBox1 = new System.Windows.Forms.TextBox();
+            this.TextBoxCorreo = new System.Windows.Forms.TextBox();
             this.FrmLabel1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.FrmExit = new System.Windows.Forms.PictureBox();
             this.FrmMW = new System.Windows.Forms.PictureBox();
             this.FrmLoginPanel.SuspendLayout();
-            this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.FrmExit)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.FrmMW)).BeginInit();
             this.SuspendLayout();
@@ -63,13 +63,13 @@
             this.FrmLoginPanel.Controls.Add(this.pictureBox1);
             this.FrmLoginPanel.Controls.Add(this.tableLayoutPanel3);
             this.FrmLoginPanel.Controls.Add(this.tableLayoutPanel2);
-            this.FrmLoginPanel.Controls.Add(this.FrmButton);
-            this.FrmLoginPanel.Controls.Add(this.FrmTextBox2);
+            this.FrmLoginPanel.Controls.Add(this.IniciarSesionBut);
+            this.FrmLoginPanel.Controls.Add(this.TextBoxContraseña);
             this.FrmLoginPanel.Controls.Add(this.FrmLabel2);
-            this.FrmLoginPanel.Controls.Add(this.FrmTextBox1);
+            this.FrmLoginPanel.Controls.Add(this.TextBoxCorreo);
             this.FrmLoginPanel.Controls.Add(this.FrmLabel1);
             this.FrmLoginPanel.Controls.Add(this.label2);
-            this.FrmLoginPanel.Location = new System.Drawing.Point(411, 176);
+            this.FrmLoginPanel.Location = new System.Drawing.Point(301, 91);
             this.FrmLoginPanel.Name = "FrmLoginPanel";
             this.FrmLoginPanel.Size = new System.Drawing.Size(271, 498);
             this.FrmLoginPanel.TabIndex = 0;
@@ -84,7 +84,7 @@
             this.linkLabel1.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
             this.linkLabel1.Location = new System.Drawing.Point(3, 456);
             this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(284, 15);
+            this.linkLabel1.Size = new System.Drawing.Size(339, 18);
             this.linkLabel1.TabIndex = 13;
             this.linkLabel1.TabStop = true;
             this.linkLabel1.Text = "Primera vez o he olvidado mi contraseña";
@@ -98,7 +98,7 @@
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
             this.label6.Location = new System.Drawing.Point(20, 151);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(254, 19);
+            this.label6.Size = new System.Drawing.Size(314, 25);
             this.label6.TabIndex = 12;
             this.label6.Text = "Simulador de Planes de vuelo";
             // 
@@ -109,7 +109,7 @@
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
             this.label1.Location = new System.Drawing.Point(23, 108);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(123, 34);
+            this.label1.Size = new System.Drawing.Size(149, 40);
             this.label1.TabIndex = 1;
             this.label1.Text = "VOLAR ";
             // 
@@ -125,6 +125,16 @@
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel4.Size = new System.Drawing.Size(8, 8);
             this.tableLayoutPanel4.TabIndex = 11;
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.pictureBox1.Image = global::GUI_VOLAR.Properties.Resources.logo_94x103;
+            this.pictureBox1.Location = new System.Drawing.Point(145, 39);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(107, 103);
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
             // 
             // tableLayoutPanel3
             // 
@@ -152,26 +162,26 @@
             this.tableLayoutPanel2.Size = new System.Drawing.Size(8, 8);
             this.tableLayoutPanel2.TabIndex = 9;
             // 
-            // FrmButton
+            // IniciarSesionBut
             // 
-            this.FrmButton.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.FrmButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
-            this.FrmButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.FrmButton.Location = new System.Drawing.Point(24, 383);
-            this.FrmButton.Name = "FrmButton";
-            this.FrmButton.Size = new System.Drawing.Size(217, 48);
-            this.FrmButton.TabIndex = 7;
-            this.FrmButton.Text = "button1";
-            this.FrmButton.UseVisualStyleBackColor = false;
-            this.FrmButton.Click += new System.EventHandler(this.button1_Click);
+            this.IniciarSesionBut.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.IniciarSesionBut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
+            this.IniciarSesionBut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.IniciarSesionBut.Location = new System.Drawing.Point(24, 383);
+            this.IniciarSesionBut.Name = "IniciarSesionBut";
+            this.IniciarSesionBut.Size = new System.Drawing.Size(217, 48);
+            this.IniciarSesionBut.TabIndex = 7;
+            this.IniciarSesionBut.Text = "button1";
+            this.IniciarSesionBut.UseVisualStyleBackColor = false;
+            this.IniciarSesionBut.Click += new System.EventHandler(this.button1_Click);
             // 
-            // FrmTextBox2
+            // TextBoxContraseña
             // 
-            this.FrmTextBox2.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.FrmTextBox2.Location = new System.Drawing.Point(22, 334);
-            this.FrmTextBox2.Name = "FrmTextBox2";
-            this.FrmTextBox2.Size = new System.Drawing.Size(219, 23);
-            this.FrmTextBox2.TabIndex = 6;
+            this.TextBoxContraseña.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.TextBoxContraseña.Location = new System.Drawing.Point(22, 334);
+            this.TextBoxContraseña.Name = "TextBoxContraseña";
+            this.TextBoxContraseña.Size = new System.Drawing.Size(219, 27);
+            this.TextBoxContraseña.TabIndex = 6;
             // 
             // FrmLabel2
             // 
@@ -181,17 +191,17 @@
             this.FrmLabel2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
             this.FrmLabel2.Location = new System.Drawing.Point(20, 307);
             this.FrmLabel2.Name = "FrmLabel2";
-            this.FrmLabel2.Size = new System.Drawing.Size(61, 19);
+            this.FrmLabel2.Size = new System.Drawing.Size(72, 24);
             this.FrmLabel2.TabIndex = 5;
             this.FrmLabel2.Text = "label4";
             // 
-            // FrmTextBox1
+            // TextBoxCorreo
             // 
-            this.FrmTextBox1.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.FrmTextBox1.Location = new System.Drawing.Point(22, 249);
-            this.FrmTextBox1.Name = "FrmTextBox1";
-            this.FrmTextBox1.Size = new System.Drawing.Size(219, 23);
-            this.FrmTextBox1.TabIndex = 4;
+            this.TextBoxCorreo.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.TextBoxCorreo.Location = new System.Drawing.Point(22, 249);
+            this.TextBoxCorreo.Name = "TextBoxCorreo";
+            this.TextBoxCorreo.Size = new System.Drawing.Size(219, 27);
+            this.TextBoxCorreo.TabIndex = 4;
             // 
             // FrmLabel1
             // 
@@ -201,7 +211,7 @@
             this.FrmLabel1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
             this.FrmLabel1.Location = new System.Drawing.Point(20, 222);
             this.FrmLabel1.Name = "FrmLabel1";
-            this.FrmLabel1.Size = new System.Drawing.Size(61, 19);
+            this.FrmLabel1.Size = new System.Drawing.Size(72, 24);
             this.FrmLabel1.TabIndex = 3;
             this.FrmLabel1.Text = "label3";
             // 
@@ -213,7 +223,7 @@
             this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
             this.label2.Location = new System.Drawing.Point(23, 74);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(87, 34);
+            this.label2.Size = new System.Drawing.Size(103, 39);
             this.label2.TabIndex = 2;
             this.label2.Text = "Login";
             // 
@@ -236,24 +246,14 @@
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 6.128549F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 89.38715F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 4.484304F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1093, 838);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(874, 670);
             this.tableLayoutPanel1.TabIndex = 1;
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.pictureBox1.Image = global::GUI_VOLAR.Properties.Resources.logo_94x103;
-            this.pictureBox1.Location = new System.Drawing.Point(145, 39);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(107, 103);
-            this.pictureBox1.TabIndex = 0;
-            this.pictureBox1.TabStop = false;
             // 
             // FrmExit
             // 
             this.FrmExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.FrmExit.Image = global::GUI_VOLAR.Properties.Resources.icono_salir;
-            this.FrmExit.Location = new System.Drawing.Point(1061, 3);
+            this.FrmExit.Location = new System.Drawing.Point(842, 3);
             this.FrmExit.Name = "FrmExit";
             this.FrmExit.Size = new System.Drawing.Size(29, 35);
             this.FrmExit.TabIndex = 1;
@@ -263,7 +263,7 @@
             // FrmMW
             // 
             this.FrmMW.Image = global::GUI_VOLAR.Properties.Resources.icono_pantalla_completa;
-            this.FrmMW.Location = new System.Drawing.Point(1026, 3);
+            this.FrmMW.Location = new System.Drawing.Point(807, 3);
             this.FrmMW.Name = "FrmMW";
             this.FrmMW.Size = new System.Drawing.Size(29, 35);
             this.FrmMW.TabIndex = 2;
@@ -272,7 +272,7 @@
             // 
             // FrmLogin
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 21F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(20)))), ((int)(((byte)(40)))));
             this.ClientSize = new System.Drawing.Size(874, 670);
@@ -285,8 +285,8 @@
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.FrmLoginPanel.ResumeLayout(false);
             this.FrmLoginPanel.PerformLayout();
-            this.tableLayoutPanel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.tableLayoutPanel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.FrmExit)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.FrmMW)).EndInit();
             this.ResumeLayout(false);
@@ -297,10 +297,10 @@
         #endregion
 
         private System.Windows.Forms.Panel FrmLoginPanel;
-        private System.Windows.Forms.Button FrmButton;
-        private System.Windows.Forms.TextBox FrmTextBox2;
+        private System.Windows.Forms.Button IniciarSesionBut;
+        private System.Windows.Forms.TextBox TextBoxContraseña;
         private System.Windows.Forms.Label FrmLabel2;
-        private System.Windows.Forms.TextBox FrmTextBox1;
+        private System.Windows.Forms.TextBox TextBoxCorreo;
         private System.Windows.Forms.Label FrmLabel1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label1;

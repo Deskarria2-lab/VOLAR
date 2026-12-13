@@ -8,17 +8,26 @@ using System.Threading.Tasks;
 
 namespace FlightLib.Base_de_Datos
 {
-    internal class AuthService
+    public class AuthService
     {
-        private readonly UserRepository repository;
+        private UserRepository repository;
 
-        public AuthService(UserRepository repository) 
+        public AuthService(DataBase database)
         {
-            this.repository = repository; 
+            this.repository = new UserRepository(database);
         }
         public bool EmailExists(string email)
-        { 
-            return repository.GetByEmail(email) != null;
+        {
+            User user = repository.GetByEmail(email);
+
+            if (user == null)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
         }
     }
 }
