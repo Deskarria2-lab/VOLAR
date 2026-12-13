@@ -29,19 +29,19 @@
         private void InitializeComponent()
         {
             this.PanelMenu = new System.Windows.Forms.Panel();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.Boton_Configuracion = new V.O.L.A.R.BotonImagen();
             this.Boton_Crear_Vuelos = new V.O.L.A.R.BotonImagen();
             this.Boton_Dashboard = new V.O.L.A.R.BotonImagen();
-            this.Panel_Desktop = new System.Windows.Forms.Panel();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.panel2 = new System.Windows.Forms.Panel();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.Label_FormTitle = new System.Windows.Forms.Label();
+            this.Panel_Desktop = new System.Windows.Forms.Panel();
             this.PanelMenu.SuspendLayout();
             this.panel1.SuspendLayout();
-            this.panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.panel2.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -57,36 +57,6 @@
             this.PanelMenu.Name = "PanelMenu";
             this.PanelMenu.Size = new System.Drawing.Size(273, 647);
             this.PanelMenu.TabIndex = 0;
-            // 
-            // panel1
-            // 
-            this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
-            this.panel1.Controls.Add(this.pictureBox1);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel1.Location = new System.Drawing.Point(0, 0);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(273, 100);
-            this.panel1.TabIndex = 1;
-            // 
-            // panel2
-            // 
-            this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(29)))), ((int)(((byte)(48)))));
-            this.panel2.Controls.Add(this.tableLayoutPanel1);
-            this.panel2.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel2.Location = new System.Drawing.Point(273, 0);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(959, 100);
-            this.panel2.TabIndex = 1;
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pictureBox1.Image = global::V.O.L.A.R.Properties.Resources.Gemini_Generated_Image_om139com139com13;
-            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(273, 100);
-            this.pictureBox1.TabIndex = 3;
-            this.pictureBox1.TabStop = false;
             // 
             // Boton_Configuracion
             // 
@@ -165,6 +135,7 @@
             this.Boton_Crear_Vuelos.TamanoIcono = 32;
             this.Boton_Crear_Vuelos.Text = "Nuevo plan de vuelo";
             this.Boton_Crear_Vuelos.UseVisualStyleBackColor = false;
+            this.Boton_Crear_Vuelos.Click += new System.EventHandler(this.Boton_Crear_Vuelos_Click);
             // 
             // Boton_Dashboard
             // 
@@ -207,13 +178,35 @@
             this.Boton_Dashboard.UseVisualStyleBackColor = false;
             this.Boton_Dashboard.Click += new System.EventHandler(this.Boton_Dashboard_Click);
             // 
-            // Panel_Desktop
+            // panel1
             // 
-            this.Panel_Desktop.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.Panel_Desktop.Location = new System.Drawing.Point(273, 100);
-            this.Panel_Desktop.Name = "Panel_Desktop";
-            this.Panel_Desktop.Size = new System.Drawing.Size(959, 547);
-            this.Panel_Desktop.TabIndex = 2;
+            this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
+            this.panel1.Controls.Add(this.pictureBox1);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(273, 100);
+            this.panel1.TabIndex = 1;
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pictureBox1.Image = global::V.O.L.A.R.Properties.Resources.Gemini_Generated_Image_om139com139com13;
+            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(273, 100);
+            this.pictureBox1.TabIndex = 3;
+            this.pictureBox1.TabStop = false;
+            // 
+            // panel2
+            // 
+            this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(29)))), ((int)(((byte)(48)))));
+            this.panel2.Controls.Add(this.tableLayoutPanel1);
+            this.panel2.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel2.Location = new System.Drawing.Point(273, 0);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(959, 100);
+            this.panel2.TabIndex = 1;
             // 
             // tableLayoutPanel1
             // 
@@ -243,6 +236,14 @@
             this.Label_FormTitle.Text = "label1";
             this.Label_FormTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
+            // Panel_Desktop
+            // 
+            this.Panel_Desktop.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Panel_Desktop.Location = new System.Drawing.Point(273, 100);
+            this.Panel_Desktop.Name = "Panel_Desktop";
+            this.Panel_Desktop.Size = new System.Drawing.Size(959, 547);
+            this.Panel_Desktop.TabIndex = 2;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -256,8 +257,8 @@
             this.Text = "Form1";
             this.PanelMenu.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
-            this.panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.panel2.ResumeLayout(false);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel1.PerformLayout();
             this.ResumeLayout(false);

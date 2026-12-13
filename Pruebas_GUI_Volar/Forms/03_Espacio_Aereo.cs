@@ -241,18 +241,15 @@ namespace Pruebas_GUI_Volar
             }
         }
 
-        // Obre la taula amb tots els plans de vol configurats.
+        // Obre la taula amb els dos primers plans de vol.
         private void DataGridBut_Click(object sender, EventArgs e)
         {
-            List<FlightPlan> vuelos = new List<FlightPlan>();
-            for (int i = 0; i < menu.planList.GetNPlanes(); i++)
-            {
-                vuelos.Add(menu.planList.GetFlightPlan(i));
-            }
+            FlightPlan primerAvio = menu.planList.GetFlightPlan(0);
+            FlightPlan segonAvio = menu.planList.GetFlightPlan(1);
 
-            Form_TablaVuelos ventanaTabla = new Form_TablaVuelos(vuelos);
+            // Obrim el formulari passant-li els dos avions reals
+            Form_TablaVuelos ventanaTabla = new Form_TablaVuelos(primerAvio, segonAvio);
             ventanaTabla.ShowDialog();
-            EspAereo.Invalidate();
         }
 
         // Detecta els conflictes actuals i, si n'hi ha, n'obre el formulari.

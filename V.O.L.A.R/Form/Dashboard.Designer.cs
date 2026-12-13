@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
-            this.radarPanel1 = new V.O.L.A.R.RadarPanel();
             this.panel1 = new System.Windows.Forms.Panel();
             this.btn_download = new V.O.L.A.R.BotonImagen();
             this.btn_deshacer = new V.O.L.A.R.BotonImagen();
@@ -38,6 +37,7 @@
             this.btn_stop_simu = new V.O.L.A.R.BotonImagen();
             this.bt_start_simu = new V.O.L.A.R.BotonImagen();
             this.btn_Cargar_Datos_de_Vuelo = new V.O.L.A.R.BotonImagen();
+            this.radarPanel1 = new V.O.L.A.R.Recursos_Propios.RadarPanel();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
@@ -47,32 +47,16 @@
             this.tableLayoutPanel1.ColumnCount = 2;
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.Controls.Add(this.radarPanel1, 1, 0);
             this.tableLayoutPanel1.Controls.Add(this.panel1, 0, 0);
+            this.tableLayoutPanel1.Controls.Add(this.radarPanel1, 1, 0);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 450F));
             this.tableLayoutPanel1.Size = new System.Drawing.Size(800, 450);
             this.tableLayoutPanel1.TabIndex = 1;
-            // 
-            // radarPanel1
-            // 
-            this.radarPanel1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.radarPanel1.BackColor = System.Drawing.Color.Black;
-            this.radarPanel1.Celdas = 12;
-            this.radarPanel1.ColorLineas = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(200)))), ((int)(((byte)(0)))));
-            this.radarPanel1.DistanciaSeguridad = 20D;
-            this.radarPanel1.EscalaAvion = 1F;
-            this.radarPanel1.Location = new System.Drawing.Point(403, 28);
-            this.radarPanel1.MostrarSeguridad = true;
-            this.radarPanel1.Name = "radarPanel1";
-            this.radarPanel1.RadioClic = 14;
-            this.radarPanel1.Size = new System.Drawing.Size(394, 394);
-            this.radarPanel1.TabIndex = 0;
-            this.radarPanel1.TrayectoriasTodas = true;
             // 
             // panel1
             // 
@@ -362,6 +346,22 @@
             this.btn_Cargar_Datos_de_Vuelo.Text = "Cargar Datos de Vuelo";
             this.btn_Cargar_Datos_de_Vuelo.UseVisualStyleBackColor = false;
             // 
+            // radarPanel1
+            // 
+            this.radarPanel1.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.radarPanel1.BackColor = System.Drawing.Color.Black;
+            this.radarPanel1.Celdas = 12;
+            this.radarPanel1.ColorLineas = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(200)))), ((int)(((byte)(0)))));
+            this.radarPanel1.DistanciaSeguridad = 20D;
+            this.radarPanel1.EscalaAvion = 1F;
+            this.radarPanel1.Location = new System.Drawing.Point(403, 28);
+            this.radarPanel1.MostrarSeguridad = true;
+            this.radarPanel1.Name = "radarPanel1";
+            this.radarPanel1.RadioClic = 14;
+            this.radarPanel1.Size = new System.Drawing.Size(394, 394);
+            this.radarPanel1.TabIndex = 2;
+            this.radarPanel1.TrayectoriasTodas = true;
+            // 
             // Dashboard
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -380,7 +380,6 @@
         #endregion
 
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
-        private RadarPanel radarPanel1;
         private System.Windows.Forms.Panel panel1;
         private BotonImagen btn_deshacer;
         private BotonImagen btn_step;
@@ -389,5 +388,6 @@
         private BotonImagen bt_start_simu;
         private BotonImagen btn_Cargar_Datos_de_Vuelo;
         private BotonImagen btn_download;
+        private Recursos_Propios.RadarPanel radarPanel1;
     }
 }

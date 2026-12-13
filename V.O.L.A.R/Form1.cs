@@ -39,5 +39,10 @@ namespace V.O.L.A.R
         {
             OpenChildForm(new Dashboard(), sender);
         }
+
+        private void Boton_Crear_Vuelos_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new Plan_de_Vuelo(), sender);
+        }
     }
 }

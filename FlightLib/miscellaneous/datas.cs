@@ -71,11 +71,5 @@ namespace FlightLib
         {
             return id_databases.ContainsKey(code);                                          //  Devuelve en caso afirmativo un bool True, en caso negativo devuelve un False
         }
-
-        public string get_company_name(string code)
-        {
-            string companyName;
-            return id_databases.TryGetValue(code, out companyName) ? companyName : null;
-        }
     }
 }

@@ -16,7 +16,7 @@ namespace FlightLib
     {
         SQLiteConnection cnx;
 
-        public void Iniciar()
+        public void Iniciar() 
         {
             string dataSource = Path.Combine(
             AppDomain.CurrentDomain.BaseDirectory,
@@ -24,29 +24,17 @@ namespace FlightLib
             string connectionString = $"Data Source={dataSource};Version=3;";
             this.cnx = new SQLiteConnection(connectionString);
             this.cnx.Open();
-
-            using (SQLiteCommand command = new SQLiteCommand(@"
-                CREATE TABLE IF NOT EXISTS users (
-                    email TEXT NOT NULL PRIMARY KEY,
-                    username TEXT,
-                    hash TEXT,
-                    salt TEXT,
-                    password TEXT
-                );", this.cnx))
-            {
-                command.ExecuteNonQuery();
-            }
         }
 
-        public void Cerrar()
+        public void Cerrar() 
         {
             this.cnx.Close();
         }
-        internal SQLiteConnection Connection
+        internal SQLiteConnection Connection 
         {
-            get
+            get 
             {
-                if (this.cnx == null)
+                if (this.cnx == null) 
                 {
                     throw new InvalidOperationException(
                         "La conexion con la base de datos no esta abierta");

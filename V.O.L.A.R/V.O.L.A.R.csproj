@@ -72,6 +72,9 @@
     <Compile Include="Recursos Propios\RadarPanel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Recursos Propios\TextBoxPersonalizado.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
@@ -104,7 +107,12 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\Documents\C#\00_Your_first_project_JMedina\1-PrimerProyecto\PrimerProyecto\FlightLib\FlightLib.csproj">
+      <Project>{3b53fcd9-7a68-42ef-a9da-b0628f94a07e}</Project>
+      <Name>FlightLib</Name>
+    </ProjectReference>
+  </ItemGroup>
   <ItemGroup>
     <None Include="Resources\boton_primario_hover.png" />
     <None Include="Resources\boton_primario.png" />
@@ -123,12 +131,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Gemini_Generated_Image_om139com139com13.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\FlightLib\FlightLib.csproj">
-      <Project>{3b53fcd9-7a68-42ef-a9da-b0628f94a07e}</Project>
-      <Name>FlightLib</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
