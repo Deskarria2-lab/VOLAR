@@ -19,120 +19,120 @@ namespace FlightLib.Base_de_Datos
 
             using (SQLiteCommand command = new SQLiteCommand(query, database.Connection))
             {
-                command.ExecuteNonQuery(); // Crea la taula si encara no existeix.
+                command.ExecuteNonQuery();
             }
         }
 
         public void CreateTable()
         {
-            DataBase database = new DataBase(); // Prepara l'accés a la base de dades.
-            database.Iniciar(); // Obre la connexió.
+            DataBase database = new DataBase();
+            database.Iniciar();
 
             try
             {
-                CreateTableInternal(database); // Assegura que la taula d'empreses existeix.
+                CreateTableInternal(database);
             }
             finally
             {
-                database.Cerrar(); // Tanca la connexió encara que hi hagi un error.
+                database.Cerrar();
             }
         }
 
         public List<FlightCompanies> GetAllCompanies()
         {
-            List<FlightCompanies> companies = new List<FlightCompanies>(); // Prepara la llista que retornarem.
-            DataBase database = new DataBase(); // Prepara l'accés a la base de dades.
-            database.Iniciar(); // Obre la connexió.
+            List<FlightCompanies> companies = new List<FlightCompanies>();
+            DataBase database = new DataBase();
+            database.Iniciar();
 
             try
             {
-                CreateTableInternal(database); // Assegura que la taula existeix abans de consultar-la.
+                CreateTableInternal(database);
                 string query = "SELECT Name, Telephone, Email FROM FlightCompanies ORDER BY Name;";
 
                 using (SQLiteCommand command = new SQLiteCommand(query, database.Connection))
                 using (SQLiteDataReader reader = command.ExecuteReader())
                 {
-                    while (reader.Read()) // Llegeix cada empresa retornada per la consulta.
+                    while (reader.Read())
                     {
-                        FlightCompanies company = new FlightCompanies(); // Crea l'objecte d'una empresa.
-                        company.Name = Convert.ToString(reader["Name"]); // Copia el nom llegit de la base de dades.
-                        company.Telephone = Convert.ToString(reader["Telephone"]); // Copia el telèfon llegit.
-                        company.Email = Convert.ToString(reader["Email"]); // Copia el correu llegit.
-                        companies.Add(company); // Afegeix l'empresa a la llista.
+                        FlightCompanies company = new FlightCompanies();
+                        company.Name = Convert.ToString(reader["Name"]);
+                        company.Telephone = Convert.ToString(reader["Telephone"]);
+                        company.Email = Convert.ToString(reader["Email"]);
+                        companies.Add(company);
                     }
                 }
 
-                return companies; // Retorna totes les empreses trobades.
+                return companies;
             }
             finally
             {
-                database.Cerrar(); // Tanca la connexió després de llegir les dades.
+                database.Cerrar();
             }
         }
 
         public FlightCompanies GetCompanyByName(string name)
         {
-            FlightCompanies company = null; // Comença sense cap empresa trobada.
-            DataBase database = new DataBase(); // Prepara l'accés a la base de dades.
-            database.Iniciar(); // Obre la connexió.
+            FlightCompanies company = null;
+            DataBase database = new DataBase();
+            database.Iniciar();
 
             try
             {
-                CreateTableInternal(database); // Assegura que la taula existeix abans de cercar-hi.
+                CreateTableInternal(database);
                 string query = "SELECT Name, Telephone, Email FROM FlightCompanies WHERE Name = @name;";
 
                 using (SQLiteCommand command = new SQLiteCommand(query, database.Connection))
                 {
-                    command.Parameters.AddWithValue("@name", name); // Passa el nom com a paràmetre SQL.
+                    command.Parameters.AddWithValue("@name", name);
 
                     using (SQLiteDataReader reader = command.ExecuteReader())
                     {
-                        if (reader.Read()) // Continua només si la consulta ha trobat l'empresa.
+                        if (reader.Read())
                         {
-                            company = new FlightCompanies(); // Crea l'objecte amb les dades trobades.
-                            company.Name = Convert.ToString(reader["Name"]); // Desa el nom.
-                            company.Telephone = Convert.ToString(reader["Telephone"]); // Desa el telèfon.
-                            company.Email = Convert.ToString(reader["Email"]); // Desa el correu.
+                            company = new FlightCompanies();
+                            company.Name = Convert.ToString(reader["Name"]);
+                            company.Telephone = Convert.ToString(reader["Telephone"]);
+                            company.Email = Convert.ToString(reader["Email"]);
                         }
                     }
                 }
 
-                return company; // Retorna l'empresa o null si no s'ha trobat.
+                return company;
             }
             finally
             {
-                database.Cerrar(); // Tanca la connexió després de cercar.
+                database.Cerrar();
             }
         }
 
         public void AddCompany(FlightCompanies company)
         {
-            if (company == null) throw new ArgumentNullException("company"); // Rebutja una empresa inexistent.
+            if (company == null) throw new ArgumentNullException("company");
             if (string.IsNullOrWhiteSpace(company.Name)) throw new ArgumentException("Cal indicar el nom.");
             if (string.IsNullOrWhiteSpace(company.Telephone)) throw new ArgumentException("Cal indicar el telèfon.");
             if (string.IsNullOrWhiteSpace(company.Email)) throw new ArgumentException("Cal indicar el correu.");
 
-            DataBase database = new DataBase(); // Prepara l'accés a la base de dades.
-            database.Iniciar(); // Obre la connexió.
+            DataBase database = new DataBase();
+            database.Iniciar();
 
             try
             {
-                CreateTableInternal(database); // Assegura que la taula existeix abans d'afegir-hi dades.
+                CreateTableInternal(database);
                 string query = @"
                     INSERT INTO FlightCompanies (Name, Telephone, Email)
                     VALUES (@name, @telephone, @email);";
 
                 using (SQLiteCommand command = new SQLiteCommand(query, database.Connection))
                 {
-                    command.Parameters.AddWithValue("@name", company.Name); // Passa el nom de forma segura.
-                    command.Parameters.AddWithValue("@telephone", company.Telephone); // Passa el telèfon.
-                    command.Parameters.AddWithValue("@email", company.Email); // Passa el correu.
-                    command.ExecuteNonQuery(); // Desa l'empresa.
+                    command.Parameters.AddWithValue("@name", company.Name);
+                    command.Parameters.AddWithValue("@telephone", company.Telephone);
+                    command.Parameters.AddWithValue("@email", company.Email);
+                    command.ExecuteNonQuery();
                 }
             }
             finally
             {
-                database.Cerrar(); // Tanca la connexió després de desar.
+                database.Cerrar();
             }
         }
 
@@ -171,26 +171,26 @@ namespace FlightLib.Base_de_Datos
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Cal indicar el nom.");
 
-            int rowsAffected = 0; // Guarda quantes files s'han eliminat.
-            DataBase database = new DataBase(); // Prepara l'accés a la base de dades.
-            database.Iniciar(); // Obre la connexió.
+            int rowsAffected = 0;
+            DataBase database = new DataBase();
+            database.Iniciar();
 
             try
             {
-                CreateTableInternal(database); // Assegura que la taula existeix abans d'eliminar-hi dades.
+                CreateTableInternal(database);
                 string query = "DELETE FROM FlightCompanies WHERE Name = @name;";
 
                 using (SQLiteCommand command = new SQLiteCommand(query, database.Connection))
                 {
-                    command.Parameters.AddWithValue("@name", name); // Indica quina empresa s'ha d'eliminar.
-                    rowsAffected = command.ExecuteNonQuery(); // Executa l'eliminació.
+                    command.Parameters.AddWithValue("@name", name);
+                    rowsAffected = command.ExecuteNonQuery();
                 }
 
-                return rowsAffected > 0; // Retorna true només si s'ha eliminat una empresa.
+                return rowsAffected > 0;
             }
             finally
             {
-                database.Cerrar(); // Tanca la connexió després d'eliminar.
+                database.Cerrar();
             }
         }
     }

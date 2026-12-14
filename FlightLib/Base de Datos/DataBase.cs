@@ -8,8 +8,6 @@ using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 
-// Esta Base sirve para gestionar la conexion a la base de datos 
-
 namespace FlightLib
 {
     public class DataBase

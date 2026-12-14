@@ -18,17 +18,17 @@ namespace Pruebas_GUI_Volar
     public partial class Datos_de_Vuelo : Form
     {
         //////////////////////////////////////////////////////////////    Atributos   ////////////////////////////////////////////////////////////////////
-        int cont;                                                                       //  Definimos un contador 
-        Options menu;                                                                   //  Creamos el objeto Options con nombre menu
-        MethodChecker checker = new MethodChecker();                                    //  Creamos un objeto MethodChecker
-        AvisosBox av;                                                                   //  Creamos el objeto AvisoBox con nombre av
+        int cont;
+        Options menu;
+        MethodChecker checker = new MethodChecker();
+        AvisosBox av;
         GesitonFicheros reader;
-        string id;                                                                      //  Creamos el string ID
-        double vel;                                                                     //  Creamos el double velocidad
-        double xo;                                                                      //  Creamos el double xo
-        double yo;                                                                      //  Creamos el double yo
-        double xf;                                                                      //  Creamos el double xf
-        double yf;                                                                      //  Creamos el double yf
+        string id;
+        double vel;
+        double xo;
+        double yo;
+        double xf;
+        double yf;
 
         //////////////////////////////////////////////////////////////    Constructor   ///////////////////////////////////////////////////////////////////
         public Datos_de_Vuelo(Options menu)                                             //  Constructuro Datos de vuelo
@@ -232,24 +232,5 @@ namespace Pruebas_GUI_Volar
             }
         }
 
-        private void Nombre_Companyia_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void NombreCompanyiaBox_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void TelefonoBox_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void EmailBox_TextChanged(object sender, EventArgs e)
-        {
-
-        }
     }
 }

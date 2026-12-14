@@ -17,21 +17,21 @@ namespace Pruebas_GUI_Volar
     public partial class DSeg_TCiclo : Form
     {
         //////////////////////////////////////////////////////////    Atributos   ////////////////////////////////////////////////////////////////////
-        Options menu;                                                                   //  Creamos el objeto Options con nombre menu
-        MethodChecker checker = new MethodChecker();                                    //  Creamos un objeto MethodChecker
-        AvisosBox av;                                                                   //  Creamos el objeto AvisoBox con nombre av
-        double dseg;                                                                    //  Creamos la variable double distancia de seguridad
-        double tcicl;                                                                   //  Creamos la variable double tiempos de ciclo
+        Options menu;
+        MethodChecker checker = new MethodChecker();
+        AvisosBox av;
+        double dseg;
+        double tcicl;
 
         ///////////////////////////////////////////////////////////     Constructor     ///////////////////////////////////////////////////
-        public DSeg_TCiclo(Options menu)                                                //
-        {                                                                               //
-            InitializeComponent();                                                      //  Iniciamos los componentes, esto siempre esta;
-            this.menu = menu;                                                           //  Inicializamos el menu;
-            DistBox.Text = "20"; // Establece 20 como distancia de seguridad predeterminada.
+        public DSeg_TCiclo(Options menu)
+        {
+            InitializeComponent();
+            this.menu = menu;
+            DistBox.Text = "20";
             TimeBox.Text = "5";
-        }                                                                               //
-                                                                                        //
+        }
+
         ////////////////////////////////////////////////////////////     Metodos voids  /////////////////////////////////////////////////////////////////////////}
         private void button1_Click(object sender, EventArgs e)                          //  Metodo para guardar datos al pulsar el boton guardar
         {                                                                               //

@@ -58,8 +58,6 @@ namespace FlightLib
         { return this.finalPosition; }
         public double GetVelocidad()                                                            
         { return this.velocidad; }
-        //public double GetAngulo() 
-        //{  return this.angulo; }
         public double GetVelocidadX() 
         { return velocidad * Math.Cos(angulo); }
         public double GetVelocidadY() 

@@ -354,7 +354,6 @@
             this.EmailBox.Name = "EmailBox";
             this.EmailBox.Size = new System.Drawing.Size(280, 36);
             this.EmailBox.TabIndex = 25;
-            this.EmailBox.TextChanged += new System.EventHandler(this.EmailBox_TextChanged);
             // 
             // TelefonoBox
             // 
@@ -366,7 +365,6 @@
             this.TelefonoBox.Name = "TelefonoBox";
             this.TelefonoBox.Size = new System.Drawing.Size(175, 36);
             this.TelefonoBox.TabIndex = 26;
-            this.TelefonoBox.TextChanged += new System.EventHandler(this.TelefonoBox_TextChanged);
             // 
             // NombreCompanyiaBox
             // 
@@ -378,7 +376,6 @@
             this.NombreCompanyiaBox.Name = "NombreCompanyiaBox";
             this.NombreCompanyiaBox.Size = new System.Drawing.Size(190, 36);
             this.NombreCompanyiaBox.TabIndex = 27;
-            this.NombreCompanyiaBox.TextChanged += new System.EventHandler(this.NombreCompanyiaBox_TextChanged);
             // 
             // Nombre_Companyia
             // 
@@ -390,7 +387,6 @@
             this.Nombre_Companyia.Size = new System.Drawing.Size(265, 32);
             this.Nombre_Companyia.TabIndex = 28;
             this.Nombre_Companyia.Text = "Nombre de la compañía";
-            this.Nombre_Companyia.Click += new System.EventHandler(this.Nombre_Companyia_Click);
             // 
             // label14
             // 

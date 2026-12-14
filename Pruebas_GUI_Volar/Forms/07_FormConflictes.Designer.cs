@@ -84,7 +84,6 @@
             this.Name = "finestraConflictes";
             this.ForeColor = System.Drawing.Color.FromArgb(234, 241, 248);
             this.Text = "VOLAR | Conflicto detectado";
-            this.Load += new System.EventHandler(this.FormConflictes_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

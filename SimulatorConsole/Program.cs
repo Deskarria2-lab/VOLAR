@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data;
 using FlightLib; 
+using FlightLib.Base_de_Datos;
 
 namespace SimulatorConsole
 {
@@ -17,7 +18,8 @@ namespace SimulatorConsole
             {
                 DataBase db = new DataBase();
                 db.Iniciar();
-                DataTable res = db.GetUsers();
+                UserRepository userRepository = new UserRepository(db);
+                DataTable res = userRepository.GetUsers();
                 for (int j = 0; j < res.Rows.Count; j++) 
                 {
                     Console.WriteLine(res.Rows[j][0]);

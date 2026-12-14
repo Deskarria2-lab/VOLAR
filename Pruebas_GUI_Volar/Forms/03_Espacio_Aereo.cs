@@ -16,17 +16,12 @@ namespace Pruebas_GUI_Volar
     public partial class _03_Espacio_Aereo : Form
     {
         Options menu;
-        _05_Datos_Avion da;
-        bool conflictoDetectado = false;
         private readonly List<FlightPlan> volsCarregats = new List<FlightPlan>();
         DataBase database;
         FlightPlanRepository repository;
         string emailUsuarioActual;
         FlightPlanHistory historial;
         bool historialIniciado = false;
-
-        // CAMBIO: ya no hacen falta el campo "plane" ni la imagen "avion_40":
-        // el RadarPanel dibuja el avión él solo.
 
         // Inicialitza la pantalla, els serveis de dades i els esdeveniments de simulació.
         public _03_Espacio_Aereo(Options menu)
@@ -49,10 +44,8 @@ namespace Pruebas_GUI_Volar
             IniciarAutoSim.Click += InicarAutoSim_Click;
             DetenerAutoSim.Click += DetenerAutoSim_Click;
 
-            // CAMBIO: se elimina "EspAereo.Paint += EspAereo_Paint". El RadarPanel se pinta solo.
             // Solo hay que decirle la distancia de seguridad y escuchar cuándo se pulsa un avión.
             EspAereo.DistanciaSeguridad = menu.dSeg;
-            //EspAereo.VueloSeleccionado += EspAereo_VueloSeleccionado;
         }
 
         // Carrega els plans de vol a la pantalla i inicia l'historial de la simulació.
@@ -74,7 +67,7 @@ namespace Pruebas_GUI_Volar
             historial.Iniciar(menu.planList);
             historialIniciado = true;
 
-            // CAMBIO: se pasan al radar los vuelos cargados y la distancia de seguridad actual.
+            // se pasan al radar los vuelos cargados y la distancia de seguridad actual.
             EspAereo.DistanciaSeguridad = menu.dSeg;
             SincronizarRadar();
             RefrescarRadar();
@@ -111,7 +104,7 @@ namespace Pruebas_GUI_Volar
 
             historial.RegistrarPas(menu.planList);     // Guardem el nou estat després del moviment.
             // Actualitzem el dibuix per mostrar les noves posicions dels avions.
-            RefrescarRadar();                          // CAMBIO: antes EspAereo.Invalidate()
+            RefrescarRadar();                          // CAMBIO: abans EspAereo.Invalidate()
             ComprovarConflictes();
             ComprovarDestino();
         }
@@ -128,9 +121,6 @@ namespace Pruebas_GUI_Volar
         {
             simulacionTimer.Stop();
         }
-
-        // CAMBIO: el método EspAereo_Paint desaparece. Dibujar aviones, rutas y zonas de
-        // conflicto ahora lo hace el propio RadarPanel (en su OnPaint).
 
         // Detecta conflictes entre avions i mostra el formulari de resolució
         // Utilitzem un contador per assegurar-nos que només es mostra un formulari de conflicte una vegada
@@ -154,7 +144,6 @@ namespace Pruebas_GUI_Volar
                             if (ComprovarConflictes_Cont == 0 && avio1.Conflicto(avio2, menu.dSeg)) // Utilitzem el metode Conflicto de la classe FlightPlan (Fase 1)
                             {
                                 simulacionTimer.Stop();
-                                conflictoDetectado = true;
                                 ComprovarConflictes_Cont = 1;
                                 string avions = avio1.Getid() + " - " + avio2.Getid();
                                 finestraConflictes finestra = new finestraConflictes(menu.planList, menu.dSeg, avions, menu.CambiosVelocidad); // Comparte el registro para guardar cada cambio automático.
@@ -236,21 +225,10 @@ namespace Pruebas_GUI_Volar
             }
         }
 
-        private void DetenerAutoSim_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Restartbut_Click(object sender, EventArgs e)
-        {
-
-        }
-
         // Reinicia la simulació a les posicions inicials i conserva la velocitat actual de cada avió.
         private void Restartbut_Click_1(object sender, EventArgs e)
         {
             simulacionTimer.Stop();
-            conflictoDetectado = false;
             ComprovarConflictes_Cont = 0;
 
             foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats per reiniciar-ne les posicions.
@@ -375,7 +353,6 @@ namespace Pruebas_GUI_Volar
 
                 historial.CargarHistorial(estados); // Restaura tots els passos per permetre continuar i retrocedir.
                 historialIniciado = true; // Marca que hi ha un historial operatiu després de carregar-lo.
-                conflictoDetectado = false; // Reinicia l'estat de detecció de conflictes per a la simulació restaurada.
                 ComprovarConflictes_Cont = 0; // Permet tornar a mostrar un avís de conflicte si cal.
                 EspAereo.Seleccionado = null; // Evita mantenir seleccionat un objecte de la simulació anterior.
                 EspAereo.DistanciaSeguridad = menu.dSeg; // Actualitza la distància de seguretat dibuixada pel radar.
@@ -471,17 +448,12 @@ namespace Pruebas_GUI_Volar
             EspAereo.Vuelos.AddRange(volsCarregats);
         }
 
-        // Calcula qué aviones están en conflicto y repinta el radar.
+        // Calcula què aviones están en conflicto y repinta el radar.
         // Sustituye a lo que hacía antes EspAereo_Paint con plan.Conflicto(altreAvio, dSeg).
         void RefrescarRadar()
         {
             ConflictDetector detector = new ConflictDetector(menu.planList, menu.dSeg);
             EspAereo.MarcarConflictos(detector.ConflictosDetectados());   // repinta el radar
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

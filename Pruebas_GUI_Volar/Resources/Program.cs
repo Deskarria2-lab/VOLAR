@@ -8,15 +8,12 @@ namespace Pruebas_GUI_Volar
 {
     internal static class Program
     {
-        /// <summary>
-        /// Punto de entrada principal para la aplicación.
-        /// </summary>
         [STAThread]
         static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LoginForm()); // Inicia la aplicación en el formulario de acceso SQLite.
+            Application.Run(new LoginForm());
         }
     }
 }

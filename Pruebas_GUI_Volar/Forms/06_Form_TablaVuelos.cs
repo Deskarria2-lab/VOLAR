@@ -31,13 +31,6 @@ namespace Pruebas_GUI_Volar.Forms
             dataGridView1.CellValueChanged += DataGridView1_CellValueChanged;
             dataGridView1.CurrentCellDirtyStateChanged += DataGridView1_CurrentCellDirtyStateChanged;
         }
-
-       
-        private void Form_TablaVuelos_Load(object sender, EventArgs e)
-        {
-        }
-        
-
         // =========================================================================
         // 3. MÈTODE PER CARREGAR LES DADES A LA TAULA
         // =========================================================================

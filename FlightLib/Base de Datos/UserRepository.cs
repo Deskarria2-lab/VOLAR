@@ -102,7 +102,7 @@ namespace FlightLib.Base_de_Datos
 
             SQLiteCommand command = new SQLiteCommand(query, database.Connection);
 
-            int rows = command.ExecuteNonQuery();
+            command.ExecuteNonQuery();
         }
     }
 }

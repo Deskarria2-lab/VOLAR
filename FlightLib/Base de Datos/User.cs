@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-//  Clase para definir los elementos del usuario
 namespace FlightLib.Base_de_Datos
 {
     public class User
