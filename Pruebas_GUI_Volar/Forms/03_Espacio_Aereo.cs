@@ -159,7 +159,7 @@ namespace Pruebas_GUI_Volar
                         ((int)plane.GetcurrentPosition().GetX(),
                          (int)plane.GetcurrentPosition().GetY()
                         );
-                    float radio = ((float)menu.dSeg) / 2;
+                    float radio = (float)menu.dSeg;
                     if (enConflicte)
                     {
                         using (SolidBrush vermellTranslucid = new SolidBrush(Color.FromArgb(110, Color.Red)))
@@ -169,9 +169,19 @@ namespace Pruebas_GUI_Volar
                     }
                     g.DrawEllipse(rojo, centro.X - radio, centro.Y - radio, 2 * radio, 2 * radio);
                     g.DrawLine(rojo, inicio, final);
-                    g.DrawImage(avion_40,
-                                centro.X - avion_40.Width / 2,
-                                centro.Y - avion_40.Height / 2);
+
+                    float anguloTrayectoria = (float)(Math.Atan2(final.Y - inicio.Y, final.X - inicio.X) * 180.0 / Math.PI) + 90f;
+                    var estadoDibujo = g.Save();
+                    try
+                    {
+                        g.TranslateTransform(centro.X, centro.Y);
+                        g.RotateTransform(anguloTrayectoria);
+                        g.DrawImage(avion_40, -avion_40.Width / 2f, -avion_40.Height / 2f, avion_40.Width, avion_40.Height);
+                    }
+                    finally
+                    {
+                        g.Restore(estadoDibujo);
+                    }
                 
             }
         }

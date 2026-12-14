@@ -42,12 +42,12 @@ namespace Pruebas_GUI_Volar
         ////////////////////////////////////////////////////////////     Metodos voids  /////////////////////////////////////////////////////////////////////////
         private void treeView1_AfterSelect(object sender, TreeViewEventArgs e)          //  Objeto para gestionar los menus en arbol
         {                                                                               //
-            if (e.Node.Text == "Vuelo A")                                               //  Si tenemos seleccionada la rama Vuelo A
+            if (e.Node.Name == "flight_A")                                               // Comprova el nom intern estable del vol A.
             {                                                                           //
                 tituloVuelos.Text = "DATOS VUELO A:";                                   //  El titulo del menu pasa a ser DATOS VUELO A 
                 cont = 1;                                                               //  Indicamos el contador vale 1
             }                                                                           //
-            else if (e.Node.Text == "Vuelo B")                                          //  Si tenemos seleccionada la rama Vuelo B
+            else if (e.Node.Name == "flight_B")                                          // Comprova el nom intern estable del vol B.
             {                                                                           //
                 tituloVuelos.Text = "DATOS VUELO B:";                                   //  El titulo del menu pasa a ser DATOS VUELO B
                 cont = 2;                                                               //  Indicamos el contador vale 2
@@ -166,9 +166,16 @@ namespace Pruebas_GUI_Volar
         }
         private void Autocompletar_Click(object sender, EventArgs e)
         {
-            string textNode = treeView1.SelectedNode.Text;
+            if (treeView1.SelectedNode == null)                                         // Comprova que s'hagi seleccionat un vol.
+            {
+                av = new AvisosBox("Selecciona primer el vuelo A o el vuelo B.");        // Indica per què encara no es poden omplir les dades.
+                av.Show(this);                                                          // Mostra l'avís dins de la finestra actual.
+                return;                                                                 // Atura l'acció abans d'accedir a una selecció nul·la.
+            }
 
-            if (textNode == "Vuelo A")
+            string selectedFlight = treeView1.SelectedNode.Name;                         // Llegeix l'identificador intern, no el text decoratiu.
+
+            if (selectedFlight == "flight_A")                                           // Omple els valors de mostra del vol A.
             {
                 IdBox.Text = "AA1234";
                 VelBox.Text = "50";
@@ -177,7 +184,7 @@ namespace Pruebas_GUI_Volar
                 XfBox.Text = "590";
                 YfBox.Text = "590";
             }
-            else if (textNode == "Vuelo B")
+            else if (selectedFlight == "flight_B")                                      // Omple els valors de mostra del vol B.
             {
                 IdBox.Text = "AA4567";
                 VelBox.Text = "50";

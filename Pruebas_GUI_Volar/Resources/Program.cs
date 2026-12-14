@@ -16,7 +16,7 @@ namespace Pruebas_GUI_Volar
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Options());
+            Application.Run(new LoginForm()); // Inicia la aplicación en el formulario de acceso SQLite.
         }
     }
 }
