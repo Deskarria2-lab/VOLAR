@@ -65,7 +65,7 @@ namespace GUI_VOLAR
             Frm_Editor_Aviones.Visible = true; // Mostra inicialment el panell d'edició d'avions.
             Frm_Radar_Panel.VueloSeleccionado += Radar_VueloSeleccionado; // Sincronitza la selecció del radar amb la graella.
             Frm_DataGrid.CellEndEdit += Frm_DataGrid_CellEndEdit; // Valida els canvis de velocitat editats a la graella.
-            Frm_Dist_Text.Text = "50"; // Estableix la distància de seguretat inicial.
+            Frm_Dist_Text.Text = "20"; // Estableix la distància de seguretat inicial.
             Frm_Time_Text.Text = "5"; // Estableix el temps inicial de cada cicle.
             reloj.Tick += Reloj_Tick; // Connecta el temporitzador amb l'avanç d'un cicle.
 

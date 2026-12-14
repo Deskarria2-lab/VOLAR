@@ -1,4 +1,5 @@
 ﻿using FlightLib;
+using FlightLib.Base_de_Datos; // Importa el modelo de cambios de velocidad compartido por los formularios.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -22,12 +23,14 @@ namespace Pruebas_GUI_Volar
         public double dSeg;                                                                                     //  Definimos la variable distancia de seguridad
         public double tCicl;                                                                                    //  Definimos la variable tiempo de ciclo
         public string EmailUsuarioActual { get; private set; }                                                  // Conserva el correo autenticado que identifica al propietario de la simulación.
+        public List<FlightSpeedChangeData> CambiosVelocidad { get; private set; }                               // Comparte los cambios de velocidad de esta cuenta durante la sesión.
     //////////////////////////////////////////////////////////////    Constructor   ///////////////////////////////////////////////////////////////////
         public Options(string emailUsuarioActual)                                                               // Inicializa el menú con la identidad de la cuenta autenticada.
         {
             planList = new FlightPlanList();
+            CambiosVelocidad = new List<FlightSpeedChangeData>();                                               // Inicia el registro para la cuenta que acaba de autenticarse.
             EmailUsuarioActual = emailUsuarioActual ?? string.Empty;                                            // Evita conservar un valor nulo como identidad del usuario.
-            dSeg = 50;                                                                                          // Establece la distancia de seguridad predeterminada mostrada por el formulario.
+            dSeg = 20;                                                                                          // Establece la distancia de seguridad predeterminada mostrada por el formulario.
             tCicl = 5;                                                                                          // Establece el tiempo de ciclo predeterminado mostrado por el formulario.
             InitializeComponent();                                                                              //  Iniciamos los componentes, esto siempre esta
         }

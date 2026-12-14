@@ -48,6 +48,7 @@
             this.GuardarSimulación = new System.Windows.Forms.Button();
             this.Retrocedir = new System.Windows.Forms.Button();
             this.CargarSimulacion = new System.Windows.Forms.Button();
+            this.MostrarCambiosVelocidadBut = new System.Windows.Forms.Button();
             this.EspAereo = new Pruebas_GUI_Volar.RadarPanel();
             this.SuspendLayout();
             // 
@@ -289,6 +290,20 @@
             this.CargarSimulacion.UseVisualStyleBackColor = false;
             this.CargarSimulacion.Click += new System.EventHandler(this.CargarSimulacion_Click);
             // 
+            // MostrarCambiosVelocidadBut
+            // 
+            this.MostrarCambiosVelocidadBut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(38)))), ((int)(((byte)(59)))));
+            this.MostrarCambiosVelocidadBut.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
+            this.MostrarCambiosVelocidadBut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.MostrarCambiosVelocidadBut.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
+            this.MostrarCambiosVelocidadBut.Location = new System.Drawing.Point(56, 775);
+            this.MostrarCambiosVelocidadBut.Name = "MostrarCambiosVelocidadBut";
+            this.MostrarCambiosVelocidadBut.Size = new System.Drawing.Size(184, 49);
+            this.MostrarCambiosVelocidadBut.TabIndex = 24;
+            this.MostrarCambiosVelocidadBut.Text = "☷  Ver todos los cambios";
+            this.MostrarCambiosVelocidadBut.UseVisualStyleBackColor = false;
+            this.MostrarCambiosVelocidadBut.Click += new System.EventHandler(this.MostrarCambiosVelocidadBut_Click);
+            // 
             // EspAereo
             // 
             this.EspAereo.BackColor = System.Drawing.Color.Black;
@@ -311,6 +326,7 @@
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(20)))), ((int)(((byte)(40)))));
             this.ClientSize = new System.Drawing.Size(1820, 1050);
             this.Controls.Add(this.EspAereo);
+            this.Controls.Add(this.MostrarCambiosVelocidadBut);
             this.Controls.Add(this.CargarSimulacion);
             this.Controls.Add(this.Retrocedir);
             this.Controls.Add(this.GuardarSimulación);
@@ -363,6 +379,7 @@
         private System.Windows.Forms.Button GuardarSimulación;
         private System.Windows.Forms.Button Retrocedir;
         private System.Windows.Forms.Button CargarSimulacion;
+        private System.Windows.Forms.Button MostrarCambiosVelocidadBut;
         private RadarPanel EspAereo;
     }
 }

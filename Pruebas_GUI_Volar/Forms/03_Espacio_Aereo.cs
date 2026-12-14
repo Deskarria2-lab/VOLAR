@@ -157,7 +157,7 @@ namespace Pruebas_GUI_Volar
                                 conflictoDetectado = true;
                                 ComprovarConflictes_Cont = 1;
                                 string avions = avio1.Getid() + " - " + avio2.Getid();
-                                finestraConflictes finestra = new finestraConflictes(menu.planList, menu.dSeg, avions);
+                                finestraConflictes finestra = new finestraConflictes(menu.planList, menu.dSeg, avions, menu.CambiosVelocidad); // Comparte el registro para guardar cada cambio automático.
                                 finestra.ShowDialog();
                                 RefrescarRadar();      // CAMBIO: antes EspAereo.Invalidate()
                                 return;
@@ -178,7 +178,7 @@ namespace Pruebas_GUI_Volar
                 vuelos.Add(menu.planList.GetFlightPlan(i));
             }
 
-            Form_TablaVuelos ventanaTabla = new Form_TablaVuelos(vuelos);
+            Form_TablaVuelos ventanaTabla = new Form_TablaVuelos(vuelos, menu.CambiosVelocidad); // Comparte el registro para conservar y consultar los cambios manuales.
             ventanaTabla.ShowDialog();
             RefrescarRadar();                  // CAMBIO: antes EspAereo.Invalidate()
         }
@@ -197,7 +197,7 @@ namespace Pruebas_GUI_Volar
             if (llistaConfliges.Count > 0)
             {
                 string avions = string.Join(", ", llistaConfliges.Select(avio => avio.Getid()));
-                finestraConflictes finestraConflictes = new finestraConflictes(menu.planList, menu.dSeg, avions);
+                finestraConflictes finestraConflictes = new finestraConflictes(menu.planList, menu.dSeg, avions, menu.CambiosVelocidad); // Comparte el registro para guardar cada cambio automático.
                 finestraConflictes.ShowDialog();
                 RefrescarRadar();              // CAMBIO: las velocidades pueden haber cambiado en la ventana
             }
@@ -307,7 +307,7 @@ namespace Pruebas_GUI_Volar
                     historial.ObtenerEstadosPerGuardar();
 
                 // Guardem l'historial complet de l'usuari.
-                repository.GuardarHistorial(emailUsuarioActual, estados, menu.dSeg, menu.tCicl); // Guarda el historial i la configuració de simulació d'aquest usuari.
+                repository.GuardarHistorial(emailUsuarioActual, estados, menu.dSeg, menu.tCicl, menu.CambiosVelocidad); // Guarda simulación, parámetros y cambios para este usuario.
 
                 MessageBox.Show("La simulació s'ha guardat correctament.");
             }
@@ -348,6 +348,7 @@ namespace Pruebas_GUI_Volar
                     MessageBox.Show("No hi ha cap simulació guardada per a aquest usuari."); // Informa que aquest compte encara no té cap còpia.
                     return; // Manté intactes els avions que ja hi hagués carregats.
                 }
+                List<FlightSpeedChangeData> cambiosVelocidadGuardados = repository.CargarCambiosVelocidad(emailUsuarioActual); // Recupera els canvis de velocitat de la mateixa compte.
 
                 double distanciaSeguridad; // Reserva el valor de seguretat que es llegirà de SQLite.
                 double tiempoCiclo; // Reserva el temps de cicle que es llegirà de SQLite.
@@ -361,6 +362,8 @@ namespace Pruebas_GUI_Volar
                 }
 
                 menu.planList = planesRestaurados; // Substitueix els plans actuals pels plans restaurats.
+                menu.CambiosVelocidad.Clear(); // Elimina els canvis de la simulació anterior abans de carregar els guardats.
+                menu.CambiosVelocidad.AddRange(cambiosVelocidadGuardados); // Restaura els canvis de velocitat de l'usuari autenticat.
                 menu.dSeg = distanciaSeguridad; // Restaura la distància de seguretat de la simulació.
                 menu.tCicl = tiempoCiclo; // Restaura el temps de cicle de la simulació.
                 volsCarregats.Clear(); // Elimina les referències als avions de la simulació anterior.
@@ -388,6 +391,25 @@ namespace Pruebas_GUI_Volar
             {
                 if (conexionIniciada) database.Cerrar(); // Allibera SQLite només si aquesta acció l'ha obert.
             }
+        }
+
+        private void MostrarCambiosVelocidadBut_Click(object sender, EventArgs e) // Mostra tots els canvis de velocitat registrats a la sessió.
+        {
+            if (menu.CambiosVelocidad.Count == 0) // Comprueba si todavía no se ha registrado ningún cambio de velocidad.
+            {
+                MessageBox.Show("No hay cambios de velocidad registrados.", "Historial de cambios", MessageBoxButtons.OK, MessageBoxIcon.Information); // Informa si el historial está vacío.
+                return; // Evita abrir un resumen sin registros.
+            }
+
+            StringBuilder mensaje = new StringBuilder("Historial de cambios de velocidad:"); // Inicia el resumen que contendrá todos los cambios.
+            for (int i = 0; i < menu.CambiosVelocidad.Count; i++) // Recorre los cambios en el orden en que ocurrieron.
+            {
+                mensaje.AppendLine(); // Separa cada entrada del cambio anterior.
+                mensaje.AppendLine(string.Format("Cambio {0}", i + 1)); // Numera el cambio dentro del historial.
+                mensaje.AppendLine(menu.CambiosVelocidad[i].ToDisplayString()); // Añade ID, velocidades y datos de compañía.
+            }
+
+            MessageBox.Show(mensaje.ToString(), "Todos los cambios de velocidad", MessageBoxButtons.OK, MessageBoxIcon.Information); // Presenta el historial completo en un solo popup.
         }
 
         // Recupera el pas anterior de l'historial i actualitza la pantalla

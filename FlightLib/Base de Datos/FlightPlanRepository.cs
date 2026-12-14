@@ -60,6 +60,24 @@ namespace FlightLib.Base_de_Datos
             {
                 comando.ExecuteNonQuery(); // Crea la tabla de configuración si todavía no existe.
             }
+
+            string crearCambios = @"
+                CREATE TABLE IF NOT EXISTS FlightSpeedChanges
+                (
+                    UserEmail TEXT NOT NULL,
+                    ChangeNumber INTEGER NOT NULL,
+                    FlightId TEXT NOT NULL,
+                    OldSpeed REAL NOT NULL,
+                    NewSpeed REAL NOT NULL,
+                    CompanyName TEXT NOT NULL DEFAULT '',
+                    CompanyTelephone TEXT NOT NULL DEFAULT '',
+                    CompanyEmail TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (UserEmail, ChangeNumber)
+                );"; // Define el historial de cambios de velocidad separado por usuario.
+            using (SQLiteCommand comando = new SQLiteCommand(crearCambios, database.Connection)) // Prepara la creación de la tabla de cambios.
+            {
+                comando.ExecuteNonQuery(); // Crea la tabla de cambios si todavía no existe.
+            }
         }
 
         private void AsegurarColumna(string nombreColumna) // Migra una columna solo cuando falta en la tabla existente.
@@ -90,7 +108,7 @@ namespace FlightLib.Base_de_Datos
 
         // Guarda tot l'historial d'un usuari
         // Els estats han d'arribar ordenats del més antic al més recent
-        public void GuardarHistorial(string email, List<List<FlightPlanData>> estados, double distanciaSeguridad, double tiempoCiclo)
+        public void GuardarHistorial(string email, List<List<FlightPlanData>> estados, double distanciaSeguridad, double tiempoCiclo, List<FlightSpeedChangeData> cambiosVelocidad)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -115,6 +133,13 @@ namespace FlightLib.Base_de_Datos
                     {
                         comandoEliminar.Parameters.AddWithValue("@email", email);
                         comandoEliminar.ExecuteNonQuery();
+                    }
+
+                    string eliminarCambios = "DELETE FROM FlightSpeedChanges WHERE UserEmail = @email;"; // Sustituye el historial de cambios solo de esta cuenta.
+                    using (SQLiteCommand comandoEliminarCambios = new SQLiteCommand(eliminarCambios, database.Connection, transaccion)) // Prepara la eliminación de cambios anteriores del usuario.
+                    {
+                        comandoEliminarCambios.Parameters.AddWithValue("@email", email); // Filtra la eliminación por el correo autenticado.
+                        comandoEliminarCambios.ExecuteNonQuery(); // Borra únicamente los cambios guardados de esta cuenta.
                     }
 
                     // Inserim tots els estats de la simulació
@@ -197,6 +222,30 @@ namespace FlightLib.Base_de_Datos
                         comandoConfiguracion.ExecuteNonQuery(); // Guarda los parámetros dentro de la misma transacción del historial.
                     }
 
+                    string insertarCambio = @"
+                        INSERT INTO FlightSpeedChanges
+                        (UserEmail, ChangeNumber, FlightId, OldSpeed, NewSpeed, CompanyName, CompanyTelephone, CompanyEmail)
+                        VALUES (@email, @changeNumber, @flightId, @oldSpeed, @newSpeed, @companyName, @companyTelephone, @companyEmail);"; // Guarda cada cambio de velocidad asociado a la cuenta.
+                    if (cambiosVelocidad != null) // Permite guardar también simulaciones antiguas sin una colección de cambios.
+                    {
+                        for (int i = 0; i < cambiosVelocidad.Count; i++) // Conserva el orden cronológico de los cambios.
+                        {
+                            FlightSpeedChangeData cambio = cambiosVelocidad[i]; // Recupera el cambio que se guardará.
+                            using (SQLiteCommand comandoCambio = new SQLiteCommand(insertarCambio, database.Connection, transaccion)) // Prepara la inserción del cambio dentro de la transacción.
+                            {
+                                comandoCambio.Parameters.AddWithValue("@email", email); // Asocia el registro al correo autenticado.
+                                comandoCambio.Parameters.AddWithValue("@changeNumber", i); // Guarda la posición del cambio en la secuencia.
+                                comandoCambio.Parameters.AddWithValue("@flightId", cambio.FlightId ?? string.Empty); // Guarda el ID del avión o una cadena vacía.
+                                comandoCambio.Parameters.AddWithValue("@oldSpeed", cambio.OldSpeed); // Guarda la velocidad anterior.
+                                comandoCambio.Parameters.AddWithValue("@newSpeed", cambio.NewSpeed); // Guarda la velocidad nueva.
+                                comandoCambio.Parameters.AddWithValue("@companyName", cambio.CompanyName ?? string.Empty); // Guarda el nombre de compañía o una cadena vacía.
+                                comandoCambio.Parameters.AddWithValue("@companyTelephone", cambio.CompanyTelephone ?? string.Empty); // Guarda el teléfono o una cadena vacía.
+                                comandoCambio.Parameters.AddWithValue("@companyEmail", cambio.CompanyEmail ?? string.Empty); // Guarda el correo de compañía o una cadena vacía.
+                                comandoCambio.ExecuteNonQuery(); // Inserta este cambio dentro de la transacción de la simulación.
+                            }
+                        }
+                    }
+
                     transaccion.Commit();
                 }
                 catch
@@ -214,7 +263,7 @@ namespace FlightLib.Base_de_Datos
                 throw new ArgumentException("El correu de l'usuari no és vàlid."); // Impide consultas sin identidad de usuario.
             }
 
-            distanciaSeguridad = 50; // Proporciona el valor predeterminado si no hay configuración guardada.
+            distanciaSeguridad = 20; // Proporciona el valor predeterminado si no hay configuración guardada.
             tiempoCiclo = 5; // Proporciona el valor predeterminado si no hay configuración guardada.
             string consulta = "SELECT SecurityDistance, CycleTime FROM FlightPlanSettings WHERE UserEmail = @email LIMIT 1;"; // Filtra la lectura por el correo del usuario.
             using (SQLiteCommand comando = new SQLiteCommand(consulta, database.Connection)) // Prepara la consulta parametrizada de configuración.
@@ -232,6 +281,43 @@ namespace FlightLib.Base_de_Datos
             }
 
             return false; // Indica que la cuenta todavía no tiene parámetros guardados.
+        }
+
+        public List<FlightSpeedChangeData> CargarCambiosVelocidad(string email) // Recupera los cambios de velocidad del usuario indicado.
+        {
+            if (string.IsNullOrWhiteSpace(email)) // Valida que la consulta tenga un usuario propietario.
+            {
+                throw new ArgumentException("El correu de l'usuari no és vàlid."); // Impide recuperar registros sin identidad autenticada.
+            }
+
+            List<FlightSpeedChangeData> cambios = new List<FlightSpeedChangeData>(); // Prepara la lista que recibirá los cambios persistidos.
+            string consulta = @"
+                SELECT FlightId, OldSpeed, NewSpeed, CompanyName, CompanyTelephone, CompanyEmail
+                FROM FlightSpeedChanges
+                WHERE UserEmail = @email
+                ORDER BY ChangeNumber ASC;"; // Limita la lectura al propietario y mantiene el orden de los cambios.
+            using (SQLiteCommand comando = new SQLiteCommand(consulta, database.Connection)) // Prepara la consulta parametrizada del historial de cambios.
+            {
+                comando.Parameters.AddWithValue("@email", email); // Vincula el correo del usuario autenticado.
+                using (SQLiteDataReader lector = comando.ExecuteReader()) // Ejecuta la consulta del historial.
+                {
+                    while (lector.Read()) // Recorre los cambios guardados en orden.
+                    {
+                        FlightSpeedChangeData cambio = new FlightSpeedChangeData // Construye un cambio desde una fila de SQLite.
+                        {
+                            FlightId = Convert.ToString(lector["FlightId"]), // Recupera el ID del avión.
+                            OldSpeed = Convert.ToDouble(lector["OldSpeed"]), // Recupera la velocidad anterior.
+                            NewSpeed = Convert.ToDouble(lector["NewSpeed"]), // Recupera la velocidad nueva.
+                            CompanyName = Convert.ToString(lector["CompanyName"]), // Recupera el nombre de compañía.
+                            CompanyTelephone = Convert.ToString(lector["CompanyTelephone"]), // Recupera el teléfono de compañía.
+                            CompanyEmail = Convert.ToString(lector["CompanyEmail"]) // Recupera el correo de compañía.
+                        };
+                        cambios.Add(cambio); // Añade el registro recuperado al historial en memoria.
+                    }
+                }
+            }
+
+            return cambios; // Devuelve el historial del usuario autenticado.
         }
 
         // Recupera tots els estats d'un usuari en ordre cronològic per reconstruir la simulació

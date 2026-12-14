@@ -28,7 +28,7 @@ namespace Pruebas_GUI_Volar
         {                                                                               //
             InitializeComponent();                                                      //  Iniciamos los componentes, esto siempre esta;
             this.menu = menu;                                                           //  Inicializamos el menu;
-            DistBox.Text = "50";
+            DistBox.Text = "20"; // Establece 20 como distancia de seguridad predeterminada.
             TimeBox.Text = "5";
         }                                                                               //
                                                                                         //

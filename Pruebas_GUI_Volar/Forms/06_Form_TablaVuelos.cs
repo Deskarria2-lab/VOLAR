@@ -13,16 +13,18 @@ namespace Pruebas_GUI_Volar.Forms
         // 1. ATRIBUTS (Variables de la classe)
         // =========================================================================
         private readonly List<FlightPlan> vuelos;
+        private readonly List<FlightSpeedChangeData> cambiosVelocidad; // Comparte el registro de la sesión con el formulario principal.
         private readonly MethodChecker checker = new MethodChecker();
         private bool cargandoDatos;
 
         // =========================================================================
         // 2. CONSTRUCTOR
         // =========================================================================
-        public Form_TablaVuelos(IEnumerable<FlightPlan> vuelos)
+        public Form_TablaVuelos(IEnumerable<FlightPlan> vuelos, List<FlightSpeedChangeData> cambiosVelocidad) // Recibe los vuelos y el registro compartido de cambios.
         {
             InitializeComponent();
             this.vuelos = new List<FlightPlan>(vuelos ?? new List<FlightPlan>());
+            this.cambiosVelocidad = cambiosVelocidad ?? new List<FlightSpeedChangeData>(); // Garantiza que los cambios manuales se puedan registrar.
 
             CargarDatosEnTabla();
             dataGridView1.CellClick += DataGridView1_CellClick;
@@ -139,7 +141,20 @@ namespace Pruebas_GUI_Volar.Forms
                         return;
                     }
 
-                    vuelo.SetVelocidad(nuevaVelocidad);
+                    double velocidadAnterior = vuelo.GetVelocidad(); // Conserva la velocidad antes de aplicar la edición manual.
+                    if (velocidadAnterior == nuevaVelocidad) return; // Ignora entradas que no cambian el valor real.
+                    vuelo.SetVelocidad(nuevaVelocidad); // Aplica la velocidad introducida por el usuario.
+                    FlightSpeedChangeData cambio = new FlightSpeedChangeData // Construye el detalle completo del cambio manual.
+                    {
+                        FlightId = vuelo.Getid(), // Conserva el ID del avión editado.
+                        OldSpeed = velocidadAnterior, // Conserva la velocidad anterior a la edición.
+                        NewSpeed = nuevaVelocidad, // Conserva la velocidad introducida.
+                        CompanyName = vuelo.GetCompanyName(), // Conserva el nombre actual de la compañía.
+                        CompanyTelephone = vuelo.GetCompanyTelephone(), // Conserva el teléfono actual de la compañía.
+                        CompanyEmail = vuelo.GetCompanyEmail() // Conserva el correo actual de la compañía.
+                    };
+                    cambiosVelocidad.Add(cambio); // Añade el cambio al historial compartido de la sesión.
+                    MessageBox.Show(cambio.ToDisplayString(), "Cambio de velocidad", MessageBoxButtons.OK, MessageBoxIcon.Information); // Muestra un popup por este cambio manual.
                     return;
                 }
 
