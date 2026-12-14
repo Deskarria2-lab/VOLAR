@@ -7,6 +7,7 @@ namespace V.O.L.A.R
         public Dashboard()
         {
             InitializeComponent();
+            //Hola
         }
     }
 }
