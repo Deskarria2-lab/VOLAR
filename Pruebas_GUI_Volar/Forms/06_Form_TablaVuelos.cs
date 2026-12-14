@@ -86,30 +86,30 @@ namespace Pruebas_GUI_Volar.Forms
                 e.ColumnIndex >= 0 && e.ColumnIndex < dataGridView1.Columns.Count)
             {
                 if (e.ColumnIndex >= 3) return;
-                FlightPlan seleccionat = dataGridView1.Rows[e.RowIndex].Tag as FlightPlan;
-                FlightPlan altre = vuelos.Find(v => v != seleccionat);
-
-                // Si tenim tots dos vols, calculem la distància 
-                if (seleccionat != null && altre != null)
+                FlightPlan seleccionat = dataGridView1.Rows[e.RowIndex].Tag as FlightPlan; // Recupera el pla de vol associat a la fila clicada.
+                if (seleccionat == null) // Comprova que la fila seleccionada conté un avió.
                 {
-                    double distancia = seleccionat.GetcurrentPosition().Distancia(altre.GetcurrentPosition());
-
-                    string missatge = string.Format(
-                        "Vuelo seleccionado: {0}\n" +
-                        "Otro vuelo: {1}\n\n" +
-                        "Distancia actual entre ambos: {2:F2} unidades",
-                        seleccionat.Getid(),
-                        altre.Getid(),
-                        distancia
-                    );
-
-                    // Popup
-                    MessageBox.Show(missatge, "Distancia entre vuelos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("No se ha podido identificar el vuelo seleccionado.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning); // Avisa si la fila no té cap avió associat.
+                    return; // Atura el càlcul quan no hi ha cap avió seleccionat.
                 }
-                else
+
+                List<string> distancias = new List<string>(); // Emmagatzema una línia amb la distància de cada altre avió.
+                foreach (FlightPlan altre in vuelos) // Recorre tots els avions carregats al pla.
                 {
-                    MessageBox.Show("Se necesitan dos vuelos para calcular la distancia.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (ReferenceEquals(altre, seleccionat)) continue; // Omet l'avió seleccionat perquè no es calculi la distància amb si mateix.
+
+                    double distancia = seleccionat.GetcurrentPosition().Distancia(altre.GetcurrentPosition()); // Calcula la distància entre les posicions actuals dels dos avions.
+                    distancias.Add(string.Format("Vuelo {0}: {1:F2} unidades", altre.Getid(), distancia)); // Desa la distància amb l'identificador de l'altre avió.
                 }
+
+                if (distancias.Count == 0) // Comprova si no hi ha cap altre avió amb què calcular distàncies.
+                {
+                    MessageBox.Show("Se necesitan al menos dos vuelos para calcular las distancias.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning); // Informa que cal un altre avió.
+                    return; // Atura el procés perquè no hi ha distàncies per mostrar.
+                }
+
+                string missatge = string.Format("Vuelo seleccionado: {0}\n\nDistancias actuales respecto a los demás vuelos:\n{1}", seleccionat.Getid(), string.Join(Environment.NewLine, distancias)); // Construeix el missatge amb totes les distàncies calculades.
+                MessageBox.Show(missatge, "Distancias entre vuelos", MessageBoxButtons.OK, MessageBoxIcon.Information); // Mostra les distàncies de l'avió seleccionat respecte a tots els altres.
             }
             else
             {

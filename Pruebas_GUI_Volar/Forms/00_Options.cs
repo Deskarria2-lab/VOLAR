@@ -21,10 +21,14 @@ namespace Pruebas_GUI_Volar
         public FlightPlan vueloB;                                                                               //  Preparamos el objeto VueloB, sin inicializar datos
         public double dSeg;                                                                                     //  Definimos la variable distancia de seguridad
         public double tCicl;                                                                                    //  Definimos la variable tiempo de ciclo
+        public string EmailUsuarioActual { get; private set; }                                                  // Conserva el correo autenticado que identifica al propietario de la simulación.
     //////////////////////////////////////////////////////////////    Constructor   ///////////////////////////////////////////////////////////////////
-        public Options()
+        public Options(string emailUsuarioActual)                                                               // Inicializa el menú con la identidad de la cuenta autenticada.
         {
             planList = new FlightPlanList();
+            EmailUsuarioActual = emailUsuarioActual ?? string.Empty;                                            // Evita conservar un valor nulo como identidad del usuario.
+            dSeg = 50;                                                                                          // Establece la distancia de seguridad predeterminada mostrada por el formulario.
+            tCicl = 5;                                                                                          // Establece el tiempo de ciclo predeterminado mostrado por el formulario.
             InitializeComponent();                                                                              //  Iniciamos los componentes, esto siempre esta
         }
     ////////////////////////////////////////////////////////////     Metodos voids   ////////////////////////////////////////////////////////////////////////

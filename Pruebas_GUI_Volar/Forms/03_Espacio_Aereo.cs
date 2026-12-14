@@ -33,6 +33,7 @@ namespace Pruebas_GUI_Volar
         {
             InitializeComponent();
             this.menu = menu;
+            emailUsuarioActual = menu.EmailUsuarioActual; // Conserva la identidad autenticada para limitar las operaciones SQL a su cuenta.
 
             // Inicialitzem la connexió amb la base de dades i el repositori.
             database = new DataBase();
@@ -245,18 +246,16 @@ namespace Pruebas_GUI_Volar
 
         }
 
-        // Reinicia la simulació amb els parametres inicials introduïts a la pantalla de plans de vol
-        // Per tant, reinicia posicions i velocitats
+        // Reinicia la simulació a les posicions inicials i conserva la velocitat actual de cada avió.
         private void Restartbut_Click_1(object sender, EventArgs e)
         {
             simulacionTimer.Stop();
             conflictoDetectado = false;
             ComprovarConflictes_Cont = 0;
 
-            foreach (FlightPlan plan in volsCarregats)
+            foreach (FlightPlan plan in volsCarregats) // Recorre els avions carregats per reiniciar-ne les posicions.
             {
-                plan.Restart();
-                plan.SetVelocidad(plan.GetVelocidadInicial());
+                plan.Restart(); // Retorna l'avió a la posició inicial sense modificar-ne la velocitat actual.
 
             }
 
@@ -289,11 +288,13 @@ namespace Pruebas_GUI_Volar
                     return;
                 }
 
-                if (!historialIniciado || historial.Count == 0)
+                if (!historialIniciado || historial.Count == 0 || menu.planList == null || menu.planList.GetNPlanes() == 0)
                 {
-                    MessageBox.Show("No hi ha cap historial de simulació per guardar.");
+                    MessageBox.Show("No hi ha cap simulació amb avions per guardar.");
                     return;
                 }
+
+                historial.RegistrarPas(menu.planList); // Captura posicions, velocitats i dades editades en el moment de prémer Guardar.
 
                 database.Iniciar();
                 conexionIniciada = true;
@@ -306,7 +307,7 @@ namespace Pruebas_GUI_Volar
                     historial.ObtenerEstadosPerGuardar();
 
                 // Guardem l'historial complet de l'usuari.
-                repository.GuardarHistorial(emailUsuarioActual, estados);
+                repository.GuardarHistorial(emailUsuarioActual, estados, menu.dSeg, menu.tCicl); // Guarda el historial i la configuració de simulació d'aquest usuari.
 
                 MessageBox.Show("La simulació s'ha guardat correctament.");
             }
@@ -321,6 +322,71 @@ namespace Pruebas_GUI_Volar
                 {
                     database.Cerrar();
                 }
+            }
+        }
+
+        private void CargarSimulacion_Click(object sender, EventArgs e) // Restaura la darrera simulació guardada per l'usuari autenticat.
+        {
+            bool conexionIniciada = false; // Indica si el mètode ha obert la connexió que haurà de tancar.
+
+            try // Captura errors de la base de dades o de reconstrucció de la simulació.
+            {
+                if (string.IsNullOrWhiteSpace(emailUsuarioActual)) // Comprova que hi hagi una identitat autenticada.
+                {
+                    MessageBox.Show("No s'ha identificat l'usuari actual."); // Informa si la pantalla no té propietari de sessió.
+                    return; // Atura la càrrega sense una identitat de propietari.
+                }
+
+                simulacionTimer.Stop(); // Atura qualsevol avanç automàtic abans de substituir l'estat actual.
+                database.Iniciar(); // Obre el fitxer SQLite persistent de l'aplicació.
+                conexionIniciada = true; // Registra que la connexió s'ha obert correctament.
+                repository.CrearTabla(); // Crea o migra les taules abans de consultar simulacions guardades.
+
+                List<List<FlightPlanData>> estados = repository.CargarHistorial(emailUsuarioActual); // Recupera només l'historial associat al compte autenticat.
+                if (estados.Count == 0 || estados[estados.Count - 1] == null || estados[estados.Count - 1].Count == 0) // Comprova que hi hagi un estat amb avions.
+                {
+                    MessageBox.Show("No hi ha cap simulació guardada per a aquest usuari."); // Informa que aquest compte encara no té cap còpia.
+                    return; // Manté intactes els avions que ja hi hagués carregats.
+                }
+
+                double distanciaSeguridad; // Reserva el valor de seguretat que es llegirà de SQLite.
+                double tiempoCiclo; // Reserva el temps de cicle que es llegirà de SQLite.
+                repository.CargarConfiguracion(emailUsuarioActual, out distanciaSeguridad, out tiempoCiclo); // Recupera la configuració propietat del mateix usuari.
+
+                FlightPlanList planesRestaurados = historial.ReconstruirPlanes(estados[estados.Count - 1]); // Reconstrueix els avions a partir de l'estat més recent.
+                if (planesRestaurados.GetNPlanes() == 0) // Comprova que l'estat reconstruït contingui avions vàlids.
+                {
+                    MessageBox.Show("La simulació guardada no conté cap avió vàlid."); // Informa que no es pot reconstruir l'estat desat.
+                    return; // Evita substituir la simulació actual per una llista buida.
+                }
+
+                menu.planList = planesRestaurados; // Substitueix els plans actuals pels plans restaurats.
+                menu.dSeg = distanciaSeguridad; // Restaura la distància de seguretat de la simulació.
+                menu.tCicl = tiempoCiclo; // Restaura el temps de cicle de la simulació.
+                volsCarregats.Clear(); // Elimina les referències als avions de la simulació anterior.
+                for (int i = 0; i < menu.planList.GetNPlanes(); i++) // Recorre els avions reconstruïts.
+                {
+                    FlightPlan plan = menu.planList.GetFlightPlan(i); // Obté l'avió de la posició actual de la llista.
+                    if (plan != null) volsCarregats.Add(plan); // Afegeix l'avió vàlid a la col·lecció del formulari.
+                }
+
+                historial.CargarHistorial(estados); // Restaura tots els passos per permetre continuar i retrocedir.
+                historialIniciado = true; // Marca que hi ha un historial operatiu després de carregar-lo.
+                conflictoDetectado = false; // Reinicia l'estat de detecció de conflictes per a la simulació restaurada.
+                ComprovarConflictes_Cont = 0; // Permet tornar a mostrar un avís de conflicte si cal.
+                EspAereo.Seleccionado = null; // Evita mantenir seleccionat un objecte de la simulació anterior.
+                EspAereo.DistanciaSeguridad = menu.dSeg; // Actualitza la distància de seguretat dibuixada pel radar.
+                SincronizarRadar(); // Publica la llista restaurada al control del radar.
+                RefrescarRadar(); // Redibuixa els avions i els conflictes amb les dades restaurades.
+                MessageBox.Show("La simulació s'ha carregat correctament."); // Confirma que s'ha recuperat l'estat desat.
+            }
+            catch (Exception ex) // Captura i mostra errors sense tancar l'aplicació.
+            {
+                MessageBox.Show("No s'ha pogut carregar la simulació: " + ex.Message); // Explica el motiu pel qual la càrrega ha fallat.
+            }
+            finally // Tanca la connexió també quan hi ha una sortida anticipada o una excepció.
+            {
+                if (conexionIniciada) database.Cerrar(); // Allibera SQLite només si aquesta acció l'ha obert.
             }
         }
 
@@ -389,6 +455,11 @@ namespace Pruebas_GUI_Volar
         {
             ConflictDetector detector = new ConflictDetector(menu.planList, menu.dSeg);
             EspAereo.MarcarConflictos(detector.ConflictosDetectados());   // repinta el radar
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

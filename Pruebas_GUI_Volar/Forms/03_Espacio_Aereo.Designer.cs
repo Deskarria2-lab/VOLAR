@@ -47,6 +47,7 @@
             this.CanviVelocitat = new System.Windows.Forms.Button();
             this.GuardarSimulación = new System.Windows.Forms.Button();
             this.Retrocedir = new System.Windows.Forms.Button();
+            this.CargarSimulacion = new System.Windows.Forms.Button();
             this.EspAereo = new Pruebas_GUI_Volar.RadarPanel();
             this.SuspendLayout();
             // 
@@ -55,12 +56,13 @@
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
-            this.label1.Location = new System.Drawing.Point(546, 80);
+            this.label1.Location = new System.Drawing.Point(497, 150);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(24, 28);
+            this.label1.Size = new System.Drawing.Size(38, 45);
             this.label1.TabIndex = 2;
             this.label1.Text = "0";
+            this.label1.Click += new System.EventHandler(this.label1_Click);
             // 
             // label2
             // 
@@ -70,7 +72,7 @@
             this.label2.Location = new System.Drawing.Point(490, 1194);
             this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(48, 28);
+            this.label2.Size = new System.Drawing.Size(74, 45);
             this.label2.TabIndex = 3;
             this.label2.Text = "599";
             // 
@@ -80,7 +82,7 @@
             this.label3.Location = new System.Drawing.Point(588, 48);
             this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(0, 20);
+            this.label3.Size = new System.Drawing.Size(0, 32);
             this.label3.TabIndex = 4;
             // 
             // label4
@@ -89,7 +91,7 @@
             this.label4.Location = new System.Drawing.Point(1652, 48);
             this.label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(0, 20);
+            this.label4.Size = new System.Drawing.Size(0, 32);
             this.label4.TabIndex = 5;
             // 
             // label5
@@ -97,10 +99,10 @@
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
-            this.label5.Location = new System.Drawing.Point(594, 17);
+            this.label5.Location = new System.Drawing.Point(550, 90);
             this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(24, 28);
+            this.label5.Size = new System.Drawing.Size(38, 45);
             this.label5.TabIndex = 6;
             this.label5.Text = "0";
             // 
@@ -109,10 +111,10 @@
             this.label6.AutoSize = true;
             this.label6.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
-            this.label6.Location = new System.Drawing.Point(1630, 25);
+            this.label6.Location = new System.Drawing.Point(1285, 90);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(48, 28);
+            this.label6.Size = new System.Drawing.Size(74, 45);
             this.label6.TabIndex = 7;
             this.label6.Text = "599";
             // 
@@ -121,10 +123,10 @@
             this.label7.AutoSize = true;
             this.label7.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
-            this.label7.Location = new System.Drawing.Point(968, 12);
+            this.label7.Location = new System.Drawing.Point(699, 25);
             this.label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(274, 46);
+            this.label7.Size = new System.Drawing.Size(435, 72);
             this.label7.TabIndex = 8;
             this.label7.Text = "ESPACIO AÉREO";
             // 
@@ -133,10 +135,10 @@
             this.label8.AutoSize = true;
             this.label8.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
-            this.label8.Location = new System.Drawing.Point(158, 25);
+            this.label8.Location = new System.Drawing.Point(62, 48);
             this.label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(166, 41);
+            this.label8.Size = new System.Drawing.Size(262, 65);
             this.label8.TabIndex = 9;
             this.label8.Text = "ACCIONES";
             this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -273,6 +275,20 @@
             this.Retrocedir.UseVisualStyleBackColor = false;
             this.Retrocedir.Click += new System.EventHandler(this.Retrocedir_Click);
             // 
+            // CargarSimulacion
+            // 
+            this.CargarSimulacion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(38)))), ((int)(((byte)(59)))));
+            this.CargarSimulacion.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(66)))), ((int)(((byte)(185)))), ((int)(((byte)(245)))));
+            this.CargarSimulacion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.CargarSimulacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(248)))));
+            this.CargarSimulacion.Location = new System.Drawing.Point(56, 647);
+            this.CargarSimulacion.Name = "CargarSimulacion";
+            this.CargarSimulacion.Size = new System.Drawing.Size(184, 119);
+            this.CargarSimulacion.TabIndex = 22;
+            this.CargarSimulacion.Text = "⇧  Cargar simulación desde usuario";
+            this.CargarSimulacion.UseVisualStyleBackColor = false;
+            this.CargarSimulacion.Click += new System.EventHandler(this.CargarSimulacion_Click);
+            // 
             // EspAereo
             // 
             this.EspAereo.BackColor = System.Drawing.Color.Black;
@@ -280,21 +296,22 @@
             this.EspAereo.ColorLineas = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(200)))), ((int)(((byte)(0)))));
             this.EspAereo.DistanciaSeguridad = 20D;
             this.EspAereo.EscalaAvion = 1F;
-            this.EspAereo.Location = new System.Drawing.Point(736, 138);
+            this.EspAereo.Location = new System.Drawing.Point(542, 150);
             this.EspAereo.MostrarSeguridad = true;
             this.EspAereo.Name = "EspAereo";
             this.EspAereo.RadioClic = 14;
             this.EspAereo.Size = new System.Drawing.Size(750, 750);
-            this.EspAereo.TabIndex = 22;
+            this.EspAereo.TabIndex = 23;
             this.EspAereo.TrayectoriasTodas = true;
             // 
             // _03_Espacio_Aereo
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 32F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(20)))), ((int)(((byte)(40)))));
             this.ClientSize = new System.Drawing.Size(1820, 1050);
             this.Controls.Add(this.EspAereo);
+            this.Controls.Add(this.CargarSimulacion);
             this.Controls.Add(this.Retrocedir);
             this.Controls.Add(this.GuardarSimulación);
             this.Controls.Add(this.CanviVelocitat);
@@ -345,6 +362,7 @@
         private System.Windows.Forms.Button CanviVelocitat;
         private System.Windows.Forms.Button GuardarSimulación;
         private System.Windows.Forms.Button Retrocedir;
+        private System.Windows.Forms.Button CargarSimulacion;
         private RadarPanel EspAereo;
     }
 }

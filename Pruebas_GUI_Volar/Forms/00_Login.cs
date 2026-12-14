@@ -236,7 +236,7 @@ namespace Pruebas_GUI_Volar // Declara el espacio de nombres propio del proyecto
                 return; // Impide el acceso con una contraseña incorrecta.
             }
 
-            OpenOptions(); // Abre el menú funcional existente después de autenticar al usuario.
+            OpenOptions(user.Email); // Abre el menú y le entrega el correo de la cuenta autenticada.
         }
 
         private void RegisterAccount(string email, string password) // Crea una cuenta nueva con los datos validados.
@@ -302,9 +302,9 @@ namespace Pruebas_GUI_Volar // Declara el espacio de nombres propio del proyecto
             SetRegistrationMode(!registrationMode); // Cambia al modo contrario al actual.
         }
 
-        private void OpenOptions() // Abre el menú de opciones después de un acceso correcto.
+        private void OpenOptions(string emailUsuarioActual) // Abre el menú de opciones asociado a la cuenta autenticada.
         {
-            Options optionsForm = new Options(); // Crea el formulario existente del proyecto de pruebas.
+            Options optionsForm = new Options(emailUsuarioActual); // Crea el menú con el correo propietario de la simulación.
             optionsForm.FormClosed += delegate { Close(); }; // Cierra esta ventana cuando el usuario cierre Options.
             optionsForm.Show(); // Muestra el menú principal de la aplicación.
             Hide(); // Oculta la ventana de acceso mientras Options está visible.

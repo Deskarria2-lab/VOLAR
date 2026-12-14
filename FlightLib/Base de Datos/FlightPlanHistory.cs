@@ -53,6 +53,9 @@ namespace FlightLib.Base_de_Datos
                     FlightPlanData dades = new FlightPlanData();
 
                     dades.FlightId = avio.Getid();
+                    dades.CompanyName = avio.GetCompanyName(); // Copia el nombre de compañía actual al estado guardado.
+                    dades.CompanyTelephone = avio.GetCompanyTelephone(); // Copia el teléfono de compañía actual al estado guardado.
+                    dades.CompanyEmail = avio.GetCompanyEmail(); // Copia el correo de compañía actual al estado guardado.
 
                     dades.InitialX = avio.GetinitialPosition().GetX();
                     dades.InitialY = avio.GetinitialPosition().GetY();
@@ -130,6 +133,9 @@ namespace FlightLib.Base_de_Datos
                 // Recuperem la posició i la velocitat de l'últim estat.
                 avio.SetcurrentPosition(new Position(dades.CurrentX, dades.CurrentY));
                 avio.SetVelocidad(dades.Speed);
+                avio.SetCompanyName(dades.CompanyName ?? string.Empty); // Restaura el nombre de compañía guardado o vacío en estados antiguos.
+                avio.SetCompanyTelephone(dades.CompanyTelephone ?? string.Empty); // Restaura el teléfono de compañía guardado o vacío en estados antiguos.
+                avio.SetCompanyEmail(dades.CompanyEmail ?? string.Empty); // Restaura el correo de compañía guardado o vacío en estados antiguos.
                 lista.AddFlightPlan(avio);
             }
 

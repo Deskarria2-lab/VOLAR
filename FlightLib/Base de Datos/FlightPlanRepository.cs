@@ -33,18 +33,64 @@ namespace FlightLib.Base_de_Datos
                     FinalX REAL NOT NULL,
                     FinalY REAL NOT NULL,
                     CurrentX REAL NOT NULL,
-                    CurrentY REAL NOT NULL
+                    CurrentY REAL NOT NULL,
+                    CompanyName TEXT NOT NULL DEFAULT '',
+                    CompanyTelephone TEXT NOT NULL DEFAULT '',
+                    CompanyEmail TEXT NOT NULL DEFAULT ''
                 );";
 
             using (SQLiteCommand comando = new SQLiteCommand(consulta, database.Connection))
             {
                 comando.ExecuteNonQuery();
             }
+
+            AsegurarColumna("CompanyName"); // Añade el nombre de compañía a bases creadas por versiones anteriores.
+            AsegurarColumna("CompanyTelephone"); // Añade el teléfono de compañía a bases creadas por versiones anteriores.
+            AsegurarColumna("CompanyEmail"); // Añade el correo de compañía a bases creadas por versiones anteriores.
+
+            string crearConfiguracion = @"
+                CREATE TABLE IF NOT EXISTS FlightPlanSettings
+                (
+                    UserEmail TEXT NOT NULL PRIMARY KEY,
+                    SecurityDistance REAL NOT NULL,
+                    CycleTime REAL NOT NULL
+                );"; // Define los parámetros de simulación asociados a una única cuenta.
+
+            using (SQLiteCommand comando = new SQLiteCommand(crearConfiguracion, database.Connection)) // Prepara la creación de la tabla de configuración por usuario.
+            {
+                comando.ExecuteNonQuery(); // Crea la tabla de configuración si todavía no existe.
+            }
+        }
+
+        private void AsegurarColumna(string nombreColumna) // Migra una columna solo cuando falta en la tabla existente.
+        {
+            bool existe = false; // Registra si la columna ya está disponible en SQLite.
+            using (SQLiteCommand comando = new SQLiteCommand("PRAGMA table_info(FlightPlanHistory);", database.Connection)) // Consulta las columnas actuales de la tabla de historial.
+            using (SQLiteDataReader lector = comando.ExecuteReader()) // Abre el resultado de la consulta de metadatos.
+            {
+                while (lector.Read()) // Revisa las columnas devueltas por SQLite.
+                {
+                    if (string.Equals(Convert.ToString(lector["name"]), nombreColumna, StringComparison.OrdinalIgnoreCase)) // Compara el nombre sin distinguir mayúsculas.
+                    {
+                        existe = true; // Marca que no hace falta ejecutar una migración.
+                        break; // Termina la búsqueda al encontrar la columna.
+                    }
+                }
+            }
+
+            if (!existe) // Migra solo bases de datos que todavía no tienen esta columna.
+            {
+                string consulta = "ALTER TABLE FlightPlanHistory ADD COLUMN " + nombreColumna + " TEXT NOT NULL DEFAULT '';"; // Añade la columna de texto con un valor compatible con filas antiguas.
+                using (SQLiteCommand comando = new SQLiteCommand(consulta, database.Connection)) // Prepara la alteración de la tabla.
+                {
+                    comando.ExecuteNonQuery(); // Aplica la migración de la columna que falta.
+                }
+            }
         }
 
         // Guarda tot l'historial d'un usuari
         // Els estats han d'arribar ordenats del més antic al més recent
-        public void GuardarHistorial(string email, List<List<FlightPlanData>> estados)
+        public void GuardarHistorial(string email, List<List<FlightPlanData>> estados, double distanciaSeguridad, double tiempoCiclo)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -85,7 +131,10 @@ namespace FlightLib.Base_de_Datos
                             FinalX,
                             FinalY,
                             CurrentX,
-                            CurrentY
+                            CurrentY,
+                            CompanyName,
+                            CompanyTelephone,
+                            CompanyEmail
                         )
                         VALUES
                         (
@@ -99,7 +148,10 @@ namespace FlightLib.Base_de_Datos
                             @finalX,
                             @finalY,
                             @currentX,
-                            @currentY
+                            @currentY,
+                            @companyName,
+                            @companyTelephone,
+                            @companyEmail
                         );";
 
                     for (int i = 0; i < estados.Count; i++)
@@ -125,9 +177,24 @@ namespace FlightLib.Base_de_Datos
                                 comandoInsertar.Parameters.AddWithValue("@finalY", dades.FinalY);
                                 comandoInsertar.Parameters.AddWithValue("@currentX", dades.CurrentX);
                                 comandoInsertar.Parameters.AddWithValue("@currentY", dades.CurrentY);
+                                comandoInsertar.Parameters.AddWithValue("@companyName", dades.CompanyName ?? string.Empty); // Guarda el nombre de compañía o una cadena vacía.
+                                comandoInsertar.Parameters.AddWithValue("@companyTelephone", dades.CompanyTelephone ?? string.Empty); // Guarda el teléfono de compañía o una cadena vacía.
+                                comandoInsertar.Parameters.AddWithValue("@companyEmail", dades.CompanyEmail ?? string.Empty); // Guarda el correo de compañía o una cadena vacía.
                                 comandoInsertar.ExecuteNonQuery();
                             }
                         }
+                    }
+
+                    string guardarConfiguracion = @"
+                        INSERT OR REPLACE INTO FlightPlanSettings
+                        (UserEmail, SecurityDistance, CycleTime)
+                        VALUES (@email, @securityDistance, @cycleTime);"; // Sustituye la configuración guardada únicamente para esta cuenta.
+                    using (SQLiteCommand comandoConfiguracion = new SQLiteCommand(guardarConfiguracion, database.Connection, transaccion)) // Prepara el guardado de los parámetros de simulación.
+                    {
+                        comandoConfiguracion.Parameters.AddWithValue("@email", email); // Asocia la configuración al correo autenticado.
+                        comandoConfiguracion.Parameters.AddWithValue("@securityDistance", distanciaSeguridad); // Guarda la distancia de seguridad actual.
+                        comandoConfiguracion.Parameters.AddWithValue("@cycleTime", tiempoCiclo); // Guarda la duración actual del ciclo.
+                        comandoConfiguracion.ExecuteNonQuery(); // Guarda los parámetros dentro de la misma transacción del historial.
                     }
 
                     transaccion.Commit();
@@ -138,6 +205,33 @@ namespace FlightLib.Base_de_Datos
                     throw;
                 }
             }
+        }
+
+        public bool CargarConfiguracion(string email, out double distanciaSeguridad, out double tiempoCiclo) // Recupera parámetros solo de la cuenta autenticada.
+        {
+            if (string.IsNullOrWhiteSpace(email)) // Valida que la búsqueda tenga un propietario.
+            {
+                throw new ArgumentException("El correu de l'usuari no és vàlid."); // Impide consultas sin identidad de usuario.
+            }
+
+            distanciaSeguridad = 50; // Proporciona el valor predeterminado si no hay configuración guardada.
+            tiempoCiclo = 5; // Proporciona el valor predeterminado si no hay configuración guardada.
+            string consulta = "SELECT SecurityDistance, CycleTime FROM FlightPlanSettings WHERE UserEmail = @email LIMIT 1;"; // Filtra la lectura por el correo del usuario.
+            using (SQLiteCommand comando = new SQLiteCommand(consulta, database.Connection)) // Prepara la consulta parametrizada de configuración.
+            {
+                comando.Parameters.AddWithValue("@email", email); // Vincula el correo recibido desde el login.
+                using (SQLiteDataReader lector = comando.ExecuteReader()) // Ejecuta la consulta con el filtro propietario.
+                {
+                    if (lector.Read()) // Comprueba si existe una configuración guardada.
+                    {
+                        distanciaSeguridad = Convert.ToDouble(lector["SecurityDistance"]); // Restaura la distancia de seguridad persistida.
+                        tiempoCiclo = Convert.ToDouble(lector["CycleTime"]); // Restaura el tiempo de ciclo persistido.
+                        return true; // Indica que se recuperaron los parámetros guardados.
+                    }
+                }
+            }
+
+            return false; // Indica que la cuenta todavía no tiene parámetros guardados.
         }
 
         // Recupera tots els estats d'un usuari en ordre cronològic per reconstruir la simulació
@@ -157,7 +251,10 @@ namespace FlightLib.Base_de_Datos
                     FinalX,
                     FinalY,
                     CurrentX,
-                    CurrentY
+                    CurrentY,
+                    CompanyName,
+                    CompanyTelephone,
+                    CompanyEmail
                 FROM FlightPlanHistory
                 WHERE UserEmail = @email
                 ORDER BY StepNumber ASC, FlightId ASC;";
@@ -194,6 +291,9 @@ namespace FlightLib.Base_de_Datos
                         dades.FinalY = Convert.ToDouble(lector["FinalY"]);
                         dades.CurrentX = Convert.ToDouble(lector["CurrentX"]);
                         dades.CurrentY = Convert.ToDouble(lector["CurrentY"]);
+                        dades.CompanyName = Convert.ToString(lector["CompanyName"]); // Recupera el nombre de compañía guardado.
+                        dades.CompanyTelephone = Convert.ToString(lector["CompanyTelephone"]); // Recupera el teléfono de compañía guardado.
+                        dades.CompanyEmail = Convert.ToString(lector["CompanyEmail"]); // Recupera el correo de compañía guardado.
 
                         estadoActual.Add(dades);
                     }
