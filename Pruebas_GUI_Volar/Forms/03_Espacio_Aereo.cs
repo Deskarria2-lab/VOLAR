@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Text;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,8 +16,6 @@ namespace Pruebas_GUI_Volar
     public partial class _03_Espacio_Aereo : Form
     {
         Options menu;
-        FlightPlan plane;
-        Image avion_40;
         _05_Datos_Avion da;
         bool conflictoDetectado = false;
         private readonly List<FlightPlan> volsCarregats = new List<FlightPlan>();
@@ -28,12 +25,14 @@ namespace Pruebas_GUI_Volar
         FlightPlanHistory historial;
         bool historialIniciado = false;
 
+        // CAMBIO: ya no hacen falta el campo "plane" ni la imagen "avion_40":
+        // el RadarPanel dibuja el avión él solo.
+
         // Inicialitza la pantalla, els serveis de dades i els esdeveniments de simulació.
         public _03_Espacio_Aereo(Options menu)
         {
             InitializeComponent();
             this.menu = menu;
-            this.avion_40 = Properties.Resources.avion_40;
 
             // Inicialitzem la connexió amb la base de dades i el repositori.
             database = new DataBase();
@@ -49,13 +48,16 @@ namespace Pruebas_GUI_Volar
             IniciarAutoSim.Click += InicarAutoSim_Click;
             DetenerAutoSim.Click += DetenerAutoSim_Click;
 
-            EspAereo.Paint += new PaintEventHandler(EspAereo_Paint);
+            // CAMBIO: se elimina "EspAereo.Paint += EspAereo_Paint". El RadarPanel se pinta solo.
+            // Solo hay que decirle la distancia de seguridad y escuchar cuándo se pulsa un avión.
+            EspAereo.DistanciaSeguridad = menu.dSeg;
+            //EspAereo.VueloSeleccionado += EspAereo_VueloSeleccionado;
         }
 
         // Carrega els plans de vol a la pantalla i inicia l'historial de la simulació.
         private void LoadBut_Click(object sender, EventArgs e)
         {
-            
+
             for (int i = 0; i < 10; i++)
             {
                 FlightPlan plan = menu.planList.GetFlightPlan(i);
@@ -71,7 +73,10 @@ namespace Pruebas_GUI_Volar
             historial.Iniciar(menu.planList);
             historialIniciado = true;
 
-            EspAereo.Invalidate();
+            // CAMBIO: se pasan al radar los vuelos cargados y la distancia de seguridad actual.
+            EspAereo.DistanciaSeguridad = menu.dSeg;
+            SincronizarRadar();
+            RefrescarRadar();
             detectarConflicto(sender, e);
         }
 
@@ -84,7 +89,7 @@ namespace Pruebas_GUI_Volar
             }
 
             historial.RegistrarPas(menu.planList);     // Guardem el nou estat després del moviment.
-            EspAereo.Invalidate();
+            RefrescarRadar();                          // CAMBIO: antes EspAereo.Invalidate()
             ComprovarDestino();
             ComprovarConflictes();
         }
@@ -105,7 +110,7 @@ namespace Pruebas_GUI_Volar
 
             historial.RegistrarPas(menu.planList);     // Guardem el nou estat després del moviment.
             // Actualitzem el dibuix per mostrar les noves posicions dels avions.
-            EspAereo.Invalidate();
+            RefrescarRadar();                          // CAMBIO: antes EspAereo.Invalidate()
             ComprovarConflictes();
             ComprovarDestino();
         }
@@ -123,68 +128,8 @@ namespace Pruebas_GUI_Volar
             simulacionTimer.Stop();
         }
 
-        // Dibuixa els avions, les seves rutes i les zones de conflicte.
-        private void EspAereo_Paint(object sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-
-            Pen rojo = new Pen(Color.Red, 3);
-
-            foreach (FlightPlan plan in volsCarregats)
-            {
-                plane = plan;
-
-                bool enConflicte = false;
-
-                foreach (FlightPlan altreAvio in volsCarregats)
-                {
-                    if (altreAvio != plan && plan.Conflicto(altreAvio, menu.dSeg))
-                    {
-                        enConflicte = true;
-                        break;
-                    }
-                }
-
-                Point inicio = new Point
-                        (
-                        (int)plane.GetinitialPosition().GetX(),
-                        (int)plane.GetinitialPosition().GetY()
-                        );
-                    Point final = new Point
-                        (
-                        (int)plane.GetfinalPosition().GetX(),
-                        (int)plane.GetfinalPosition().GetY()
-                        );
-                    Point centro = new Point
-                        ((int)plane.GetcurrentPosition().GetX(),
-                         (int)plane.GetcurrentPosition().GetY()
-                        );
-                    float radio = (float)menu.dSeg;
-                    if (enConflicte)
-                    {
-                        using (SolidBrush vermellTranslucid = new SolidBrush(Color.FromArgb(110, Color.Red)))
-                        {
-                            g.FillEllipse(vermellTranslucid, centro.X - radio, centro.Y - radio, 2 * radio, 2 * radio);
-                        }
-                    }
-                    g.DrawEllipse(rojo, centro.X - radio, centro.Y - radio, 2 * radio, 2 * radio);
-                    g.DrawLine(rojo, inicio, final);
-
-                    float anguloTrayectoria = (float)(Math.Atan2(final.Y - inicio.Y, final.X - inicio.X) * 180.0 / Math.PI) + 90f;
-                    var estadoDibujo = g.Save();
-                    try
-                    {
-                        g.TranslateTransform(centro.X, centro.Y);
-                        g.RotateTransform(anguloTrayectoria);
-                        g.DrawImage(avion_40, -avion_40.Width / 2f, -avion_40.Height / 2f, avion_40.Width, avion_40.Height);
-                    }
-                    finally
-                    {
-                        g.Restore(estadoDibujo);
-                    }
-                
-            }
-        }
+        // CAMBIO: el método EspAereo_Paint desaparece. Dibujar aviones, rutas y zonas de
+        // conflicto ahora lo hace el propio RadarPanel (en su OnPaint).
 
         // Detecta conflictes entre avions i mostra el formulari de resolució
         // Utilitzem un contador per assegurar-nos que només es mostra un formulari de conflicte una vegada
@@ -213,7 +158,7 @@ namespace Pruebas_GUI_Volar
                                 string avions = avio1.Getid() + " - " + avio2.Getid();
                                 finestraConflictes finestra = new finestraConflictes(menu.planList, menu.dSeg, avions);
                                 finestra.ShowDialog();
-                                EspAereo.Invalidate();
+                                RefrescarRadar();      // CAMBIO: antes EspAereo.Invalidate()
                                 return;
                             }
                         }
@@ -222,34 +167,6 @@ namespace Pruebas_GUI_Volar
             }
         }
 
-
-        // Mostra les dades de l'avió seleccionat amb un clic al mapa.
-        private void EspAereo_MouseClick(object sender, MouseEventArgs e)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                if (menu.planList.GetFlightPlan(i) != null)
-                {
-                    FlightPlan plan = menu.planList.GetFlightPlan(i);
-
-                    double dx = e.X - plan.GetcurrentPosition().GetX();
-                    double dy = e.Y - plan.GetcurrentPosition().GetY();
-                    double dist = Math.Sqrt(dx * dx + dy * dy);
-
-                    if (dist <= avion_40.Width / 2)
-                    {
-                        da = new _05_Datos_Avion
-                            (
-                                plan.Getid(),
-                                Convert.ToString(plan.GetVelocidad()),
-                                Convert.ToString(plan.GetcurrentPosition().GetX()),
-                                Convert.ToString(plan.GetcurrentPosition().GetY())
-                            );
-                        da.Show();
-                    }
-                }
-            }
-        }
 
         // Obre la taula amb tots els plans de vol configurats.
         private void DataGridBut_Click(object sender, EventArgs e)
@@ -262,7 +179,7 @@ namespace Pruebas_GUI_Volar
 
             Form_TablaVuelos ventanaTabla = new Form_TablaVuelos(vuelos);
             ventanaTabla.ShowDialog();
-            EspAereo.Invalidate();
+            RefrescarRadar();                  // CAMBIO: antes EspAereo.Invalidate()
         }
 
         // Detecta els conflictes actuals i, si n'hi ha, n'obre el formulari.
@@ -281,6 +198,7 @@ namespace Pruebas_GUI_Volar
                 string avions = string.Join(", ", llistaConfliges.Select(avio => avio.Getid()));
                 finestraConflictes finestraConflictes = new finestraConflictes(menu.planList, menu.dSeg, avions);
                 finestraConflictes.ShowDialog();
+                RefrescarRadar();              // CAMBIO: las velocidades pueden haber cambiado en la ventana
             }
         }
 
@@ -346,7 +264,8 @@ namespace Pruebas_GUI_Volar
             historial.Iniciar(menu.planList);
             historialIniciado = true;
 
-            EspAereo.Invalidate();
+            EspAereo.DistanciaSeguridad = menu.dSeg;
+            RefrescarRadar();                  // CAMBIO: antes EspAereo.Invalidate()
             detectarConflicto(sender, e);
         }
 
@@ -393,7 +312,8 @@ namespace Pruebas_GUI_Volar
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error en guardar la simulació: ");
+                // CAMBIO: se muestra el motivo del error (y desaparece el aviso CS0168 de "ex" sin usar)
+                MessageBox.Show("Error en guardar la simulació: " + ex.Message);
             }
             finally
             {
@@ -416,6 +336,10 @@ namespace Pruebas_GUI_Volar
                 MessageBox.Show("No hi ha cap pas anterior.");
                 return;
             }
+
+            // CAMBIO: DesferPas crea aviones NUEVOS, así que el radar perdería el avión seleccionado.
+            // Guardamos su ID para volver a seleccionarlo después.
+            string idSeleccionat = EspAereo.Seleccionado != null ? EspAereo.Seleccionado.Getid() : null;
 
             // Recuperem l'estat anterior
             FlightPlanList estatAnterior = historial.DesferPas();
@@ -442,9 +366,29 @@ namespace Pruebas_GUI_Volar
                 }
             }
 
-            // Actualitzem la representació gràfica
-            EspAereo.Invalidate();
+            // CAMBIO: se pasan al radar los aviones nuevos y se recupera la selección por ID
+            SincronizarRadar();
+            EspAereo.Seleccionado = volsCarregats.FirstOrDefault(v => v.Getid() == idSeleccionat);
+            RefrescarRadar();
+        }
 
+        // ---------------------------------------------------------------------------------
+        // MÉTODOS NUEVOS para trabajar con el RadarPanel
+        // ---------------------------------------------------------------------------------
+
+        // El radar guarda su propia lista (EspAereo.Vuelos): hay que copiarle los vuelos cargados.
+        void SincronizarRadar()
+        {
+            EspAereo.Vuelos.Clear();
+            EspAereo.Vuelos.AddRange(volsCarregats);
+        }
+
+        // Calcula qué aviones están en conflicto y repinta el radar.
+        // Sustituye a lo que hacía antes EspAereo_Paint con plan.Conflicto(altreAvio, dSeg).
+        void RefrescarRadar()
+        {
+            ConflictDetector detector = new ConflictDetector(menu.planList, menu.dSeg);
+            EspAereo.MarcarConflictos(detector.ConflictosDetectados());   // repinta el radar
         }
     }
 }
